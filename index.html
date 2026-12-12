@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>チケット申し込み練習（設定）</title>
-<link rel="stylesheet" href="style.css">
-<script src="common.js"></script>
+<link rel="stylesheet" href="style.css?v=20261212">
+<script src="common.js?v=20261212"></script>
 </head>
 <body>
 <div class="ph">れんしゅうチケット<small>申し込みの練習用サイト（架空。どこにも通信しません）</small></div>
@@ -77,6 +77,7 @@
 <script>
   const c = P.cfg();
   for (const k of ['delaySec', 'sorryRate', 'busyRate', 'reopenSorryRate']) document.getElementById(k).value = c[k];
+  document.getElementById('delaySec').value = 20; // 12/12：発売までは20秒（本人の希望）
   for (const k of ['needLogin', 'sold29', 'sold28', 'hideSold', 'slowRes', 'twoShows', 'soldShow1', 'seats4', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'longConfirm', 'sorryWait', 'sorryKeepCart', 'sorryNoCookie', 'addInfo', 'consent', 'panel']) document.getElementById(k).checked = !!c[k];
   // 売り切れにする席の表（行＝席種、列＝公演）
   const SEATN = [['001', '指定席'], ['004', '注釈付指定席'], ['005', '立ち位置指定'], ['006', '注釈付立ち位置指定']];
@@ -95,14 +96,14 @@
     milk1212: { name: '12/12 M!LK本番型', layout: 'milk', milkSold: '1', num: { delaySec: 20, sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['longConfirm', 'sorryWait', 'consent', 'panel'],
       off: ['needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'sorryKeepCart', 'addInfo'], mode: 'C', sold: [] },
     // 11/21 M!LK（73512）と同じ形。在庫の欄は空（申し込むまで分からない）、第1希望の立見は予約枚数終了、追加情報入力あり、少し混む
-    milk: { name: '11/21 M!LK型', layout: 'milk', milkSold: '1', num: { sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['consent', 'longConfirm', 'sorryWait', 'addInfo'],
+    milk: { name: '11/21 M!LK型', layout: 'milk', milkSold: '1', num: { delaySec: 20, sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['consent', 'longConfirm', 'sorryWait', 'addInfo'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'sorryKeepCart'], mode: 'C', sold: [] },
     // 第1希望（11/29 立ち位置指定）は、申し込むと「予約枚数終了」。在庫の欄は空（タブを押しても分からない）
-    spyair: { name: '11/15 SPYAIR型', num: { sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
+    spyair: { name: '11/15 SPYAIR型', num: { delaySec: 20, sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'addInfo'], mode: 'C', sold: ['P29|005'] },
-    navillera: { name: '11/14 ナビレラ型', num: { sorryRate: 60, busyRate: 50, reopenSorryRate: 40 }, on: ['seats4', 'longConfirm', 'sorryWait', 'twoShows'],
+    navillera: { name: '11/14 ナビレラ型', num: { delaySec: 20, sorryRate: 60, busyRate: 50, reopenSorryRate: 40 }, on: ['seats4', 'longConfirm', 'sorryWait', 'twoShows'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'sorryKeepCart', 'addInfo', 'soldShow1'], mode: 'B', sold: ['P29A|005', 'P29A|006'] },
-    smooth: { name: 'すんなり型', num: { sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
+    smooth: { name: 'すんなり型', num: { delaySec: 20, sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'addInfo'], mode: 'A', sold: [] },
   };
   document.querySelectorAll('.preset').forEach((btn) => btn.addEventListener('click', () => {
@@ -131,7 +132,8 @@
     cfg.startAt = Date.now() + cfg.delaySec * 1000;
     P.set('cfg', cfg);
     P.reset();
-    location.href = P.orderUrl();
+    // 12/12：古い common.js が残っていても、パネルの練習ならパネルを開く
+    location.href = (cfg.panel ? 'panel.html' : 'order.html') + '?gLcode=' + (cfg.layout === 'milk' ? '99998' : '99999');
   });
 </script>
 </body>

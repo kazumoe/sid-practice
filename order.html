@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>練習公演「サンプルバンド」｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css">
-<script src="common.js"></script>
+<link rel="stylesheet" href="style.css?v=20261212">
+<script src="common.js?v=20261212"></script>
 </head>
 <body>
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
@@ -104,6 +104,8 @@
 </div>
 
 <script>
+  // 12/12：「在庫パネルで申し込む練習」の設定なら、公演ページではなく練習用のパネルへ（古い画面から戻ってきたときも）
+  if (P.cfg().panel) location.replace('panel.html' + location.search);
 (() => {
   const cfg = P.cfg();
   // 在庫の出方（本物で見つかった3パターン）
