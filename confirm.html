@@ -8,6 +8,7 @@
 <title>先着予約確認（練習）｜れんしゅうチケット</title>
 <link rel="stylesheet" href="style.css">
 <script src="common.js"></script>
+<style>#ENTRY_FIX.nonActive,#ENTRY_FIX:disabled{background:#c3c3c3!important;border-color:#c3c3c3!important;color:#fff!important}</style>
 </head>
 <body>
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
@@ -48,6 +49,13 @@
       </div>
       <div class="ReservationScreen__info__area"><button type="button" class="Button" id="ALSLC_REL">全て解除</button></div>
     </div>
+    <!-- 12/11版：12/7 LIVE SDD 2027 と同じ「必須 同意事項」。チェックするまで ENTRY_FIX は押せない（nonActive・disabled） -->
+    <!-- 本物と同じく、見出しと同意の欄を1つの ReservationScreen__cover の中に入れる（案内版の見た目の詰めとの相性も本物と同じになる） -->
+    <div class="ReservationScreen__cover agree" id="agreeCover" hidden><h3 class="AgreementTitle">必須 同意事項</h3>
+    <div class="ReservationScreen__info agree" id="agreeInfo">
+      <p class="matters">・営利目的の転売は固くお断り致します。<br>・お申し込み後の変更・キャンセルはできません。<br>・同一公演への重複したお申し込みはご遠慮ください。（練習用の文面です）</p>
+      <div class="ReservationScreen__info__box"><div class="InputBox"><label class="choice"><input type="checkbox" name="CONSENT" id="CONSENT" value="1" class="js-checkBox FormTableList__input"> 申込内容を確認し、各注意事項に同意のうえ、申し込む。</label></div></div>
+    </div></div>
     <div class="ReservationScreen__must-read">
       <h4 class="AgreementRequired">お申し込み前に必ずお読みください</h4>
       <p class="AgreementText">※お買い求めいただいたチケットは返品・交換できません。<br>※クレジット決済・d払いなどは、お申し込みが確定した時点で決済が完了となります。<br>※公演中止の場合を除き、払い戻しはいたしません。<br>※電子チケットの受け取りには、申込者本人のスマートフォンが必要です。<br>※お申し込み内容は、お申し込み確定後にマイページでご確認いただけます。（練習用の文面です）</p>
@@ -67,7 +75,7 @@
   // 「先着予約確認を本物と同じ長さにする」設定（ボタンが下の方にある）
   const cfg = P.cfg();
   // 設定「先着予約確認を本物と同じ長さにする」がオフのときは、内訳・お気に入り・注意事項を出さない（短い画面）
-  if (!cfg.longConfirm) document.querySelectorAll('.ReservationScreen__cover ~ .ReservationScreen__cover, .ReservationScreen__content ~ .ReservationScreen__content, .ReservationScreen__info, .AgreementRequired, .AgreementText').forEach((e) => (e.style.display = 'none'));
+  if (!cfg.longConfirm) document.querySelectorAll('.ReservationScreen__cover ~ .ReservationScreen__cover:not(.agree), .ReservationScreen__content ~ .ReservationScreen__content, .ReservationScreen__info:not(.agree), .AgreementRequired, .AgreementText').forEach((e) => (e.style.display = 'none'));
   const take = P.get('take', '電子チケット');
   document.getElementById('take').textContent = take;
   document.getElementById('price').textContent = `${cart.seatName || '全席指定'} ¥${cart.price || '8,800'} × ${cart.count || 1}枚`;
@@ -81,7 +89,17 @@
   const fix = document.getElementById('ENTRY_FIX');
   const credit = pay === '02';
   fix.textContent = credit ? 'クレジットカード番号入力' : '申し込む';
+  // 12/11版：同意事項のチェック欄（本物と同じく、ページを開くたびに外れている。カード入力から「戻る」で戻っても外れる）
+  const consent = document.getElementById('CONSENT');
+  const lock = (on) => { fix.disabled = on; fix.classList.toggle('nonActive', on); };
+  if (cfg.consent) {
+    document.getElementById('agreeCover').hidden = false;
+    consent.checked = false; lock(true);
+    consent.addEventListener('change', () => { lock(!consent.checked); if (consent.checked) P.mark('同意事項にチェック'); });
+  }
   fix.addEventListener('click', () => {
+    if (fix.disabled) return;
+    fix.disabled = true; // 本物の doubleClickControl と同じく、押したら灰色
     P.mark(`先着予約確認の「${fix.textContent}」`);
     location.href = credit ? 'credit.html' : 'done.html';
   });

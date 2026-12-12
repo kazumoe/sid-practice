@@ -14,11 +14,14 @@ window.P = (() => {
     // 11/15版：開き直してもまたアクセス集中になる確率／サイトの「前のページに戻る」が古い画面に戻る／追加情報入力（同意のチェック）
     reopenSorryRate: 0, sorryNoCookie: false, addInfo: false,
     // 11/21版：公演の形。'basic'＝今までの練習公演（11/28・11/29）、'milk'＝M!LK 73512 と同じ（11/21 18:00・11/22 12:30／17:30、ファミリー席・着席指定席・立見、最大1枚）
-    layout: 'basic', milkSold: '1' };
+    layout: 'basic', milkSold: '1',
+    // 12/11版：先着予約確認の「必須 同意事項」のチェック欄（12/7 SDD と同じ）／公演ページの代わりに練習用の在庫パネルで申し込む（受付開始＋0.1秒）
+    consent: true, panel: false };
   const cfg = () => Object.assign({}, DEFAULT, get('cfg', {}));
   // 練習公演の Lコード（案内版の希望の設定と対応。99999＝今までの練習公演、99998＝M!LK型）
   const lcode = () => (cfg().layout === 'milk' ? '99998' : '99999');
-  const orderUrl = () => 'order.html?gLcode=' + lcode();
+  // 12/11版：パネルの練習のときは、アクセス集中・ご案内・選びなおすから戻る先もパネル
+  const orderUrl = () => (cfg().panel ? 'panel.html' : 'order.html') + '?gLcode=' + lcode();
   const chance = (pct) => Math.random() * 100 < Number(pct || 0);
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -60,7 +63,7 @@ window.P = (() => {
     location.href = c.itemAuth ? 'itemauth.html' : 'payment.html';
   };
 
-  const reset = () => { ['cart', 'marks', 'flowStart', 'payment', 'fromSorry', 'take', 'stale'].forEach(del); sdel('loggedIn'); };
+  const reset = () => { ['cart', 'marks', 'flowStart', 'payment', 'fromSorry', 'take', 'stale', 'panelCur'].forEach(del); sdel('loggedIn'); };
 
   const openModal = (id) => document.getElementById(id)?.setAttribute('aria-hidden', 'false');
   const closeModal = (id) => document.getElementById(id)?.setAttribute('aria-hidden', 'true');
