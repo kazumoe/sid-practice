@@ -50,12 +50,33 @@
 </main>
 <script>
 (() => {
+  // 12/12：panel.html?start=1 で開くと、「12/12 M!LK本番型」の設定を入れて、20秒後に発売で始める
+  //   （設定のページが古いまま表示されるときの近道。新しいファイルなので古いものが残らない）
+  const qs = new URLSearchParams(location.search);
+  // 12/12：start=real は本番（12/12 10:00）と同じ回・席種。start=real0 は売り切れなし
+  const st0 = qs.get('start');
+  if (st0 === '1' || st0 === 'real' || st0 === 'real0') {
+    const c0 = P.cfg();
+    const c1 = Object.assign({}, c0, { layout: st0 === '1' ? 'milk' : 'real1212', realSoldFirst: st0 === 'real', milkSold: '1', delaySec: 20, sorryRate: 20, busyRate: 0, reopenSorryRate: 20,
+      longConfirm: true, sorryWait: true, consent: true, panel: true, needLogin: false, sold29: false, sold28: false, hideSold: false, twoShows: false,
+      renameSeats: false, itemAuth: false, noETicket: false, question: false, slowRes: false, sorryNoCookie: false, sorryKeepCart: false, addInfo: false,
+      stockMode: 'C', blankStock: true, soldSeats: [] });
+    c1.startAt = Date.now() + 20000;
+    P.set('cfg', c1); P.reset();
+    qs.delete('start'); if (!qs.has('gLcode')) qs.set('gLcode', '99998');
+    history.replaceState(null, '', 'panel.html?' + qs.toString());
+  }
   const cfg = P.cfg();
   const GO_DELAY = 100; // 本物の在庫パネルと同じ（受付開始＋0.1秒）
   const MILK = cfg.layout === 'milk';
+  const REAL = cfg.layout === 'real1212'; // 12/12 10:00 本番と同じ回・席種（3回 × 指定席・着席指定席・注釈付指定席、各 ¥11,500、最大1枚）
   // 練習サイトの公演・席種（order.html と同じ中身）
   const milkSoldKeys = { none: [], '1': ['M22B'], '12': ['M22B', 'M22A'], '123': ['M22B', 'M22A', 'M21'] }[cfg.milkSold || '1'] || [];
-  const SHOWS = MILK ? [
+  const SHOWS = REAL ? [
+    { ymd: '20991212', disp: '2099/12/12(土)', start: '17:00', key: 'R12', sold: false },
+    { ymd: '20991213', disp: '2099/12/13(日)', start: '12:30', key: 'R13A', sold: false },
+    { ymd: '20991213', disp: '2099/12/13(日)', start: '17:30', key: 'R13B', sold: false },
+  ] : MILK ? [
     { ymd: '20991121', disp: '2099/11/21(土)', start: '18:00', key: 'M21', sold: false },
     { ymd: '20991122', disp: '2099/11/22(日)', start: '12:30', key: 'M22A', sold: false },
     { ymd: '20991122', disp: '2099/11/22(日)', start: '17:30', key: 'M22B', sold: false },
@@ -64,7 +85,9 @@
     ...(cfg.twoShows ? [{ ymd: '20991129', disp: '2099/11/29(日)', start: '12:30', key: 'P29A', sold: !!cfg.soldShow1 }] : []),
     { ymd: '20991129', disp: '2099/11/29(日)', start: '17:00', key: 'P29', sold: cfg.sold29 },
   ];
-  const SEATS = MILK ? [
+  const SEATS = REAL ? [
+    { cd: '001', name: '指定席', price: '11,500' }, { cd: '003', name: '着席指定席', price: '11,500' }, { cd: '004', name: '注釈付指定席', price: '11,500' },
+  ] : MILK ? [
     { cd: '001', name: '指定席', price: '11,500' }, { cd: '002', name: '着席指定席', price: '11,500' },
     { cd: '003', name: '注釈付指定席', price: '11,500' }, { cd: '004', name: '立見', price: '11,000' },
   ] : cfg.seats4 ? [
@@ -75,11 +98,11 @@
   const isSold = (d, s) => !!d.sold || soldSeats.includes(`${d.key}|${s.cd}`) || (MILK && s.name === '立見' && milkSoldKeys.includes(d.key));
   const OPTS = [];
   SHOWS.forEach((d) => SEATS.forEach((s) => OPTS.push({ id: `${d.key}|${s.cd}`, d, s, label: `${d.disp} ${d.start} ${s.name}` })));
-  document.getElementById('title').textContent = MILK ? 'サンプルアイドル ARENA TOUR（練習・M!LK型）' : '練習公演「サンプルバンド」';
+  document.getElementById('title').textContent = REAL ? 'サンプルアイドル ARENA TOUR（練習・12/12 10:00 本番型）' : MILK ? 'サンプルアイドル ARENA TOUR（練習・M!LK型）' : '練習公演「サンプルバンド」';
 
   // 希望（①②③）：最初は M!LK型なら ①11/22 17:30 立見 ②11/22 12:30 立見 ③11/21 18:00 立見
-  const defWish = MILK ? ['M22B|004', 'M22A|004', 'M21|004'] : OPTS.slice(0, 3).map((o) => o.id);
-  let wish = P.get('panelWish', null); if (!Array.isArray(wish) || wish.length !== 3) wish = defWish;
+  const defWish = REAL ? ['R13B|001', 'R13A|001', 'R12|001'] : MILK ? ['M22B|004', 'M22A|004', 'M21|004'] : OPTS.slice(0, 3).map((o) => o.id);
+  let wish = P.get('panelWish', null); if (!Array.isArray(wish) || wish.length !== 3 || !wish.every((id) => OPTS.some((o) => o.id === id))) wish = defWish;
   let cur = Number(P.get('panelCur', 0)) || 0;
   // 「ご案内」（予約枚数終了）から戻ったら、次の希望へ（本物のパネルと同じ）
   const fromNotice = new URLSearchParams(location.search).has('c_SEARCH_TICKET_DATA');
@@ -133,7 +156,7 @@
     const txt = fresh ? `押せてから 触れた +${((downAt || up) - liveAt) / 1000 >= 0 ? (((downAt || up) - liveAt) / 1000).toFixed(3) : '0.000'}秒・離した +${((up - liveAt) / 1000).toFixed(3)}秒（受付開始から +${((up - liveAt + GO_DELAY) / 1000).toFixed(3)}秒）` : '';
     document.getElementById('res').textContent = txt ? `送信：${txt}` : '送信';
     P.mark(`パネルの「申し込みへ進む」：第${cur + 1}希望 ${o.label}${txt ? '／' + txt : ''}${miss ? `／空振り ${miss}回` : ''}`);
-    P.set('cart', { disp: o.d.disp, start: o.d.start, count: '1', ymd: o.d.ymd, key: o.d.key, seatCd: o.s.cd, seatName: o.s.name, price: o.s.price, sold: isSold(o.d, o.s) });
+    P.set('cart', { disp: o.d.disp, start: o.d.start, count: '1', ymd: o.d.ymd, key: o.d.key, seatCd: o.s.cd, seatName: o.s.name, price: o.s.price, sold: isSold(o.d, o.s) || (REAL && !!cfg.realSoldFirst && cur === 0) });
     setTimeout(() => P.submit(), 30);
   });
   go.addEventListener('contextmenu', (e) => e.preventDefault());
