@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="ltg-practice" content="1">
+<title></title>
+<script src="common.js?v=20261218"></script>
+</head>
+<body>
+<!-- 12/19版：「お申込を確定する」のあと、カード会社の本人確認（3Dセキュア）へ自動で移るだけの画面（本物は約0.2秒で移る） -->
+<form id="tds" action="done.html" method="get">
+<input type="hidden" name="auth" value="1">
+<br><br>
+<center>
+<h2>3Dセキュア認証画面へ遷移します</h2>
+<input type="submit" value="3Dセキュア認証画面へ">
+<p style="font-size:12px;color:#888">（練習：れんしゅうチケット。本番ではこのあとカード会社の画面）</p>
+</center>
+</form>
+<script>
+  P.mark('3Dセキュアへ');
+  setTimeout(() => document.getElementById('tds').submit(), P.cfg().realWait !== false ? 300 : 50);
+</script>
+</body>
+</html>

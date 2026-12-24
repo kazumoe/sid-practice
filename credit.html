@@ -6,31 +6,41 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>クレジット情報入力（練習）｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
+<link rel="stylesheet" href="geo.css?v=20261218b">
 </head>
-<body>
+<body class="geo">
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
-<main>
-  <h1>クレジット情報入力</h1>
-  <p class="note">本番と同じように入力できます（Safariの自動入力も本番と同じように使えます）。入力した内容はこのスマホの画面の中だけで使い、どこにも送信・保存しません（次のページへ進むときや、ページを離れるときに消します）。<br>※ここで「お申込を確定する」を押しても、本物の申し込みや支払いは起きません。</p>
-
-  <label class="choice registered-card"><input type="radio" name="CREDIT_CARD_USE_TYPE" id="CREDIT_CARD_USE_TYPE-0" value="0">登録済みカード(Registered card)</label>
-  <div id="regBox" style="display:none"></div>
-
-  <label class="choice"><input type="radio" name="CREDIT_CARD_USE_TYPE" id="CREDIT_CARD_USE_TYPE-1" value="1">別のカード(Another card)</label>
-  <div id="otherBox" style="display:none">
-    <p>カード番号<br><input type="text" name="CARD_NO" id="CARD_NO" inputmode="numeric"></p>
-    <p>カード名義人<br><input type="text" name="3DS_NAME"></p>
-    <p>有効期限<br>
-      <select name="EXPIRE_MONTH" id="EXPIRE_MONTH" style="width:45%"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
-      <select name="EXPIRE_YR" id="EXPIRE_YR" style="width:45%"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option>2033</option><option>2034</option><option>2035</option><option>2036</option></select></p>
-    <p>セキュリティコード<br><input type="password" name="SECURITY_CD" id="SECURITY_CD" inputmode="numeric" autocomplete="new-password"></p>
+<main class="cr">
+  <!-- 12/18版：本物（12/12・12/18 のクレジット情報入力）と同じ並び・寸法（色・文面は練習用） -->
+  <div class="TransitionMenu cr4"><span>申込情報</span><span>内容確認</span><span class="on">決済情報</span><span>完了</span></div>
+  <div class="crIn">
+  <h1 class="SubTitle">クレジットカード情報入力</h1>
+  <p class="crAvail">利用可能なクレジットカード<br>(available credit cards)</p>
+  <div class="crCards" aria-hidden="true"></div>
+  <div class="crChoice">
+    <label class="choice registered-card"><input type="radio" name="CREDIT_CARD_USE_TYPE" id="CREDIT_CARD_USE_TYPE-0" value="0">登録済みカード(Registered card)</label>
+    <label class="choice"><input type="radio" name="CREDIT_CARD_USE_TYPE" id="CREDIT_CARD_USE_TYPE-1" value="1">別のカード(Another card)</label>
   </div>
-
+  <div id="regBox" style="display:none"></div>
+  <div id="otherBox" style="display:none">
+    <h3 class="CreditTitle">クレジットカード情報の入力</h3>
+    <p class="crLbl">カード番号<br>(Credit Card Number)</p><input type="text" name="CARD_NO" id="CARD_NO" inputmode="numeric">
+    <p class="crLbl">カード名義人<br><span class="crNote">※半角英大文字と半角スペースで入力</span><br>(Name)</p><input type="text" name="3DS_NAME">
+    <p class="crLbl">有効期限<br>(Expiration Date)</p>
+    <div class="crExp"><select name="EXPIRE_MONTH" id="EXPIRE_MONTH"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+      <select name="EXPIRE_YR" id="EXPIRE_YR"><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option>2033</option></select></div>
+    <p class="crLbl">セキュリティコード<br>(Security Code)</p><input type="password" class="crSec" name="SECURITY_CD" id="SECURITY_CD" inputmode="numeric" autocomplete="new-password">
+  </div>
+  <p class="NoteText">カード裏面の3桁か4桁の数字を入力してください。<br>詳細はこちら（練習）</p>
+  <p class="NoteText">練習用のページです。入力した内容はこのスマホの画面の中だけで使い、どこにも送信・保存しません。</p>
   <p class="err" id="err"></p>
-  <button type="button" name="NEXT_BUTTON" id="NEXT_BUTTON" class="Button -primary">お申込を確定する(Confirm)</button>
-  <button type="button" name="BACK_BUTTON" id="BACK_BUTTON" class="Button">戻る(Back)</button>
+  <div class="ButtonArea">
+    <button type="button" name="NEXT_BUTTON" id="NEXT_BUTTON" class="Button -primary">お申込を確定する(Confirm)</button>
+    <button type="button" name="BACK_BUTTON" id="BACK_BUTTON" class="Button">戻る(Back)</button>
+  </div>
+  </div>
 </main>
 <script>
 (() => {
@@ -43,9 +53,11 @@
   other.addEventListener('change', sync);
   // 本物と同じく、登録済みカードの欄はページを開いた後に読み込まれ、サイトが自動で「登録済みカード」を選ぶ
   setTimeout(() => {
-    regBox.innerHTML =
-      '<p>カード名義人<br><input type="text" name="3DS_NAME"></p>' +
-      '<p>セキュリティコード<br><input type="password" name="SECURITY_CD_TRUST_TEMP" id="SECURITY_CD_TRUST_TEMP" inputmode="numeric" autocomplete="new-password"></p>';
+    regBox.innerHTML = '<h3 class="CreditTitle">登録されているクレジットカード</h3>' +
+      '<p class="crLbl">カード番号<br>(Credit Card Number)</p><p class="crVal">****</p>' +
+      '<p class="crLbl">有効期限<br>(Expiration Date)</p><p class="crVal">***</p>' +
+      '<p class="crLbl">カード名義人<br><span class="crNote">※半角英大文字と半角スペースで入力</span><br>(Name)</p><input type="text" name="3DS_NAME">' +
+      '<p class="crLbl">セキュリティコード<br>(Security Code)</p><input type="password" class="crSec" name="SECURITY_CD_TRUST_TEMP" id="SECURITY_CD_TRUST_TEMP" inputmode="numeric" autocomplete="new-password">';
     reg.click();
     sync();
   }, 300);
@@ -59,7 +71,7 @@
     // 入力内容は使わずに捨てる
     document.querySelectorAll('input[type=text], input[type=password]').forEach((i) => (i.value = ''));
     P.mark('「お申込を確定する」');
-    location.href = 'done.html';
+    P.navWait('fix', 'tds.html'); // 12/19版：3Dセキュアへ移る画面を通す。12/18版：本物は、このあと本人認証などで約20〜26秒かかって完了の画面になる
   });
   document.getElementById('BACK_BUTTON').addEventListener('click', () => { location.href = 'confirm.html'; });
 })();

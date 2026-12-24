@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>触れた瞬間に送ると速いか｜れんしゅうチケット</title>
+<style>
+body{font:16px/1.6 -apple-system,sans-serif;margin:0;padding:16px;color:#222;background:#fff}
+h1{font-size:19px;margin:0 0 6px} p{margin:6px 0}
+button{font:bold 18px -apple-system,sans-serif;width:100%;padding:26px 10px;border:0;border-radius:18px;color:#fff;margin:10px 0;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#a{background:#c2002d} #b{background:#1f5fbf} #clr{background:#666;padding:12px;font-size:15px}
+table{border-collapse:collapse;width:100%;margin:10px 0} td,th{border:1px solid #bbb;padding:8px;text-align:left}
+#v{font-weight:bold;padding:10px;border-radius:10px;background:#fff3c4}
+</style>
+</head>
+<body>
+<h1>触れた瞬間に送ると、本当に速いか</h1>
+<p>赤と青を、いつもの押し方で5回ずつ押してください（交互でも大丈夫）。</p>
+<button type="button" id="a">赤：触れた瞬間に送る</button>
+<button type="button" id="b">青：離したときに送る（今の形）</button>
+<table><tr><th></th><th>回数</th><th>触れてから送り始めるまで（真ん中の値）</th></tr>
+<tr><td>赤：触れた瞬間</td><td id="an"></td><td id="am"></td></tr>
+<tr><td>青：離したとき</td><td id="bn"></td><td id="bm"></td></tr></table>
+<p id="v"></p>
+<button type="button" id="clr">記録を消す</button>
+<script>
+(() => {
+  const K = 'touchcheck', get = () => { try { return JSON.parse(sessionStorage.getItem(K)) || { a: [], b: [] }; } catch (e) { return { a: [], b: [] }; } };
+  const put = (d) => sessionStorage.setItem(K, JSON.stringify(d));
+  // 前の画面で押した記録があれば、この画面を取りに行き始めた時刻との差を足す
+  const nav = performance.getEntriesByType('navigation')[0];
+  const p = JSON.parse(sessionStorage.getItem(K + ':p') || 'null'); sessionStorage.removeItem(K + ':p');
+  if (p && nav && nav.type === 'navigate' && new URLSearchParams(location.search).get('t') === String(p.id)) {
+    const ms = Math.round(performance.timeOrigin + (nav.requestStart || nav.fetchStart) - p.at);
+    if (ms >= 0 && ms < 5000) { const d = get(); d[p.k].push(ms); put(d); }
+  }
+  const mid = (x) => { const s = [...x].sort((m, n) => m - n), h = s.length >> 1; return !s.length ? null : s.length % 2 ? s[h] : Math.round((s[h - 1] + s[h]) / 2); };
+  const show = () => {
+    const d = get(), a = mid(d.a), b = mid(d.b), $ = (i) => document.getElementById(i);
+    $('an').textContent = d.a.length; $('bn').textContent = d.b.length;
+    $('am').textContent = a == null ? '－' : (a / 1000).toFixed(3) + '秒'; $('bm').textContent = b == null ? '－' : (b / 1000).toFixed(3) + '秒';
+    $('v').textContent = d.a.length < 5 || d.b.length < 5 ? '5回ずつ押すと、ここに結果が出ます。'
+      : b - a >= 30 ? `赤の方が ${((b - a) / 1000).toFixed(2)}秒 速い` : `ほとんど変わらない（差 ${((b - a) / 1000).toFixed(2)}秒）`;
+  };
+  let downAt = 0, sent = false;
+  const send = (k) => {
+    if (sent) return; sent = true;
+    const id = Date.now(); sessionStorage.setItem(K + ':p', JSON.stringify({ k, at: downAt, id }));
+    const f = document.createElement('form'); f.method = 'get'; f.action = 'touch.html';
+    const i = document.createElement('input'); i.type = 'hidden'; i.name = 't'; i.value = id; f.appendChild(i);
+    document.body.appendChild(f); f.submit();
+  };
+  const A = document.getElementById('a'), B = document.getElementById('b');
+  A.addEventListener('pointerdown', () => { downAt = Date.now(); send('a'); });
+  B.addEventListener('pointerdown', () => { downAt = Date.now(); });
+  B.addEventListener('click', () => send('b'));
+  document.getElementById('clr').addEventListener('click', () => { sessionStorage.removeItem(K); show(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) sent = false; });
+  show();
+})();
+</script>
+</body>
+</html>

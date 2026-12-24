@@ -6,27 +6,35 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>アンケート確認（練習）｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<link rel="stylesheet" href="geo.css?v=20261218b">
+<script src="common.js?v=20261218"></script>
 </head>
-<body>
+<body class="geo">
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
 <main>
-  <div class="steps" style="display:flex;gap:6px;font-size:12px;color:#666;margin-bottom:8px"><b style="color:#2b6f5e">申込情報</b><span>›</span><span>内容確認</span><span>›</span><span>完了</span></div>
-  <h1>アンケート確認</h1>
-  <p class="filler">回答内容をご確認ください。まだお申し込みは完了していません。</p>
-  <form id="ttd0801" name="ttd0801" onsubmit="return false">
-    <table class="sum">
-      <tr><td>Q1. 注意事項への同意</td><td>同意して申込する</td></tr>
-      <tr><td>Q2. この公演を何で知りましたか？</td><td>（回答済み）</td></tr>
-    </table>
-    <button type="button" id="NEXT" name="NEXT" class="Button -primary">次へ</button>
-    <button type="button" id="BACK" name="BACK" class="Button">変更</button>
+  <!-- 12/18版：本物（12/18 SUPER★DRAGON）と同じ作り：追加情報確認 → 答え → 「次へ」「変更」（「変更」は入力の画面に戻る） -->
+  <div class="TransitionMenu"><span class="on">申込情報</span><span>内容確認</span><span>完了</span></div>
+  <form id="ttd0802" name="ttd0802" onsubmit="return false">
+    <div class="ReservationScreen__cover"><h3>追加情報確認</h3></div>
+    <div class="ReservationScreen__content"><p class="SelectionName">入力内容をご確認のうえ次へお進みください</p><p style="font-size:14px;margin:0">※変更する場合はページ下部の［変更］ボタンを押してください。<br>ブラウザの「戻る」ボタン等で操作された場合は、予約手続きが正常に行われません。（練習用の文面です）</p></div>
+    <div id="ans"></div>
+    <div class="ButtonArea" style="padding:16px">
+      <button type="button" id="NEXT" name="NEXT" class="Button -primary">次へ</button>
+      <button type="button" id="BACK" name="BACK" class="Button">変更</button>
+    </div>
   </form>
 </main>
 <script>
 (() => {
-  document.getElementById('NEXT').addEventListener('click', () => { P.mark('アンケート確認の「次へ」'); location.href = 'confirm.html'; });
+  const cfg = P.cfg();
+  let a = null; try { a = JSON.parse(sessionStorage.getItem('practice:qAns') || 'null'); } catch (e) {}
+  const row = (h, v) => `<div class="ReservationScreen__required"><h3 class="CategoryTitle">${h}</h3></div><div class="ReservationScreen__content"><p class="AnswerText">${v}</p></div>`;
+  const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('ans').innerHTML = cfg.questionType === 'old'
+    ? row('Q1. 注意事項への同意', '同意して申込する') + row('Q2. この公演を何で知りましたか？', '（回答済み）')
+    : row('1. 特定興行入場券販売に関する同意事項', '同意する') + row('2. 代表者様のお名前をご入力ください', esc(a && a.n)) + row('3. 代表者様の電話番号をご入力ください', esc(a && a.t)) + row('4. 代表者様のメールアドレスをご入力ください', esc(a && a.m));
+  document.getElementById('NEXT').addEventListener('click', () => { sessionStorage.removeItem('practice:qAns'); P.mark('アンケート確認の「次へ」'); P.navWait('next', 'confirm.html'); });
   document.getElementById('BACK').addEventListener('click', () => { location.href = 'question.html'; });
 })();
 </script>

@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>ご案内｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
+<script src="panelsim.js?v=20261224b"></script>
 <style>.msg{color:#c2507a;font-size:17px;line-height:1.8;margin:24px 0 40px}.back{background:#5a87a6;color:#fff;border:0;border-radius:6px;width:100%;padding:16px;font-size:18px}</style>
 </head>
 <body>
@@ -23,6 +24,9 @@
     const cart = P.get('cart', null) || {};
     const data = { pf_key: [cart.key || ''], pf_date: [cart.ymd || ''], seat_type_cd: [cart.seatCd || '001'], tkt_cnt: [[cart.count || '1']] };
     document.getElementById('back').setAttribute('href', P.orderUrl() + '&c_SEARCH_TICKET_DATA=' + encodeURIComponent(JSON.stringify(data)));
+    // 12/12版（午後）：在庫パネルの練習のときは、本物の在庫パネルと同じ幕（✖を付けて希望から外す →「◀ 公演ページへ戻る」）
+    PS.noticePage(P.orderUrl());
+    document.getElementById('back').addEventListener('click', () => { if (P.cfg().panel) P.set('pFrom', { k: 'notice', t: Date.now() }); });
   })();
 </script>
 </body>

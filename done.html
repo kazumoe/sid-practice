@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>練習完了｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
 </head>
 <body>
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
@@ -20,8 +20,21 @@
   <button id="again" class="Button -primary">同じ設定でもう一度</button>
   <a class="Button" href="index.html">設定を変える</a>
 </main>
+<div id="authWait" style="position:fixed;inset:0;background:#fff;z-index:10;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:16px;text-align:center;padding:24px">
+  <div style="font-size:40px">⏳</div><b>処理中です（練習）</b><div>本番では、ここで本人認証（カード会社の画面やSMS）などがあり、<br>完了の画面まで約20〜26秒かかりました。<br>画面を閉じたり、戻ったりしないで待つ。</div><div id="authSec" style="font-size:28px;font-weight:bold"></div>
+</div>
 <script>
-(() => {
+(async () => {
+  // 12/18版：「お申込を確定する」のあと、完了の画面まで待つ（本物：12/12 26.5秒・12/18 20.5秒・12/19 26.4秒）
+  if (new URLSearchParams(location.search).get('auth') && P.cfg().realWait !== false && !sessionStorage.getItem('practice:authDone')) {
+    const box = document.getElementById('authWait'), ms = P.rand(20000, 27000), t0 = Date.now();
+    const title0 = document.title; document.title = '処理中（練習）'; // 12/19：待っているあいだは「完了」と案内しないように
+    box.style.display = 'flex';
+    await new Promise((r) => { const tk = setInterval(() => { const left = ms - (Date.now() - t0); document.getElementById('authSec').textContent = Math.max(0, Math.ceil(left / 1000)) + '秒'; if (left <= 0) { clearInterval(tk); r(); } }, 200); });
+    sessionStorage.setItem('practice:authDone', '1');
+    box.style.display = 'none';
+    document.title = title0;
+  }
   const marks = P.get('marks', []);
   const start = P.get('flowStart', 0);
   P.mark('完了');

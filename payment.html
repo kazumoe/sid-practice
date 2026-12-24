@@ -6,10 +6,12 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>引取／支払方法選択（練習）｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<link rel="stylesheet" href="geo.css?v=20261218b">
+<script src="common.js?v=20261218"></script>
+<script src="qtext.js?v=20261218"></script>
 </head>
-<body>
+<body class="geo">
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
 <main>
   <!-- 本物（2026/11/7 MONKEY MAJIK）と同じ並び・同じ部品の名前。案内版 v1.8.3 の「詰める」がそのまま効く -->
@@ -27,6 +29,7 @@
         <dt>公演日：</dt><dd id="selDate"></dd>
         <dt>会場：</dt><dd>れんしゅうホール(東京都)</dd>
         <dt>席種/券種・枚数：</dt><dd id="sel"></dd>
+        <dt>チケット枚数合計：</dt><dd>1枚</dd>
       </dl></div>
     </div></div>
   </section>
@@ -64,21 +67,17 @@
     <h2>電子チケットの電話番号登録</h2>
     <div class="SmartSetting__main__cover">
       <p class="SettingText">申込者ご本人の電話番号をご入力ください。<br>ご登録された電話番号のスマートフォンのみで電子チケットをご利用いただけます。<br>なお、代理でのお申し込みはできません。</p>
-      <p class="ExpText">※090/080/070/060から始まる日本国内の電話番号が電子チケットの動作対象です。<br>電子チケット対応機種の詳細はこちらをご覧ください。（練習用の文面です）</p>
+      <p class="ExpText">※090/080/070/060から始まる日本国内の番号が対象です。<br>対応機種の詳細はこちらをご覧ください。（練習用）</p>
       <dl><dt class="sp-number">スマートフォン電話番号（半角数字）</dt><dd><input type="text" maxlength="11" inputmode="numeric" onpaste="return false" id="EL_TAKE_OVER_FR_TEL" name="EL_TAKE_OVER_FR_TEL" placeholder="ハイフン無しで半角数字を入力"></dd></dl>
       <dl><dt>スマートフォン電話番号 確認</dt><dd><input type="text" maxlength="11" inputmode="numeric" onpaste="return false" id="EL_TAKE_OVER_FR_TEL_CNF" name="EL_TAKE_OVER_FR_TEL_CNF" placeholder="ハイフン無しで半角数字を入力"></dd></dl>
     </div>
   </div></section>
 
+  <!-- 追加情報入力（電話番号のすぐ下・同じ画面）。12/12版（午後）：12/12 本番と同じ6つ（見出しと並びは本物どおり、文面は練習用）。11/21型は3つ -->
   <section id="questionArea" class="InforInput" style="display:none"><div class="infor_inner">
     <h2>追加情報入力</h2>
     <div class="InforInput__main"><h3>◆以下の内容を必ずお読みいただき、同意のうえお申込みください。</h3><p class="text">下記項目をご確認ください。</p></div>
-    <div class="InforInput__cover"><div class="InforInput__cover__content"><h3><span>必須</span> ＜注意事項＞</h3><p class="QuestionText">※チケットの譲渡や転売を含む不正行為は禁止です。<br>※出演者は都合により変更となる場合があります。<br>※公演日が近づいたら、ご来場時のお願いをご案内する場合があります。（練習用の文面です）</p></div>
-      <div class="InforInput__cover__select"><div class="cover_inner"><div class="InputBox"><label><input type="checkbox" name="q_1[]" id="q_1-同意する" value="同意する" class="FormTableList__input">同意する</label></div></div></div></div>
-    <div class="InforInput__cover"><div class="InforInput__cover__content"><h3><span>必須</span> 【ご購入に関して】</h3><p class="QuestionText">●有償無償にかかわらず、主催者の同意のない譲渡はできません。<br>●お申込時は、必ずご来場者ご本人様の情報をご登録ください。<br>●公演中止の場合を除き、払い戻しはできません。<br>●チケット代金のほか、各種手数料が必要です。（練習用の文面です）</p></div>
-      <div class="InforInput__cover__select"><div class="cover_inner"><div class="InputBox"><label><input type="checkbox" name="q_2[]" id="q_2-同意する" value="同意する" class="FormTableList__input">同意する</label></div></div></div></div>
-    <div class="InforInput__cover"><div class="InforInput__cover__content"><h3><span>必須</span> 【ご入場に関して】</h3><p class="QuestionText">●ご入場時に本人確認を行う場合があります。<br>●電子チケットは、申し込んだ本人のスマートフォンでのみ表示できます。<br>●開演後のご入場は、演出の都合でお待ちいただく場合があります。（練習用の文面です）</p></div>
-      <div class="InforInput__cover__select"><div class="cover_inner"><div class="InputBox"><label><input type="checkbox" name="q_3[]" id="q_3-同意する" value="同意する" class="FormTableList__input">同意する</label></div></div></div></div>
+    <div id="qItems"></div>
   </div></section>
 
   <section class="InforInput"><div class="infor_inner"><div class="InforInput__cover"><div class="InforInput__cover__select">
@@ -87,36 +86,69 @@
   </div></div></div></section>
 </main>
 
-<!-- 同意の画面（電子チケットの注意事項） -->
+<!-- 同意の画面（電子チケットの注意事項）。12/12版（午後）：12/12 本番と同じ形（重要・カード6枚・同意して次へ／戻る） -->
+<style>
+.etk{max-height:86vh;overflow:auto;padding:0!important}
+.etk header{display:flex;gap:10px;align-items:center;padding:16px 16px 8px}.etk header .ic{font-size:30px}
+.etk h2{font-size:17px;margin:0}.etk .imp{color:#d6005a;font-weight:bold;font-size:13px;margin:2px 0 0}
+.etk .sec{background:#f4f6f8;margin:8px 12px;border-radius:10px;padding:10px 12px}
+.etk h3{font-size:14px;margin:0 0 4px}.etk .cau{font-size:11px;color:#666;margin:0 0 8px}
+.etk ul{display:flex;gap:8px;list-style:none;margin:0;padding:0}.etk li{flex:1;background:#fff;border-radius:8px;text-align:center;font-size:12px;font-weight:bold;padding:10px 4px;line-height:1.35}
+.etk li span{display:block;font-size:22px;margin-top:4px}
+.etk .lk{display:block;font-size:13px;color:#1e66c8;margin:4px 0 8px}
+.etk .act{padding:8px 16px 16px}.etk .act button{display:block;width:100%;margin:8px 0;padding:14px;border-radius:26px;font-size:16px;font-weight:bold}
+.etk .submit-next{background:#d6005a;color:#fff;border:0}.etk .submit-back{background:#fff;color:#333;border:1px solid #bbb}
+</style>
 <div class="signup-modal-wrapper" id="signup-modal" role="dialog" aria-modal="true">
-  <div class="modal">
-    <div class="signup-form" id="signup-modal-elticket">
-      <h2>電子チケット引取に関する注意事項</h2>
-      <p class="filler">電子チケットは、申込者本人のスマートフォンでのみ表示できます。機種変更の際は事前に引き継ぎ手続きが必要です。（練習用の文面です）</p>
-      <button type="button" class="submit-next Button -primary">同意して次へ</button>
-      <button type="button" class="submit-back Button">戻る</button>
+  <div class="modal etk">
+    <div class="signup-form eticket-renewal" id="signup-modal-elticket">
+      <header class="eticket-renewal__header"><span class="ic">⚠️</span><div><h2 class="eticket-renewal__title">電子チケットアプリ注意事項（練習）</h2><p class="imp">＜重要＞必ずお読みください</p></div></header>
+      <div class="sec"><h3>■申込者本人のみ利用可能</h3><p class="cau">※分配ルールは公演によって異なります（練習用の文面です）</p>
+        <ul><li>譲渡不可<span>🚫</span></li><li>代表者名義<br>変更不可<span>🪪</span></li><li>代理購入不可<span>🙅</span></li></ul></div>
+      <div class="sec"><h3>■スマートフォンアプリで受取り</h3><a class="lk" href="javascript:void(0)">対応端末を確認する ↗</a><p class="cau">※アプリの利用・認証の通信費はお客様負担です（練習用の文面です）</p>
+        <ul><li>タブレット<br>（iPad）<br>不可<span>📵</span></li><li>国際電話番号<br>不可<span>🌐</span></li><li>データ通信<br>専用端末<br>不可<span>📶</span></li></ul></div>
+      <div class="sec" style="background:none"><h3>お申し込み前に必ずご確認ください</h3><a class="lk" href="javascript:void(0)">電子チケット表示について詳細を見る ↗</a></div>
+      <div class="act Notes__btn eticket-renewal__actions"><button type="button" class="submit-next eticket-renewal__agree-button">同意して次へ</button><button type="button" class="submit-back eticket-renewal__back-button">戻る</button></div>
     </div>
   </div>
 </div>
 
 <script>
 (() => {
+  const { Q3, Q6 } = window.QTEXT; // 文面は qtext.js（確認の画面でも同じものを出す）
+  const buildQ = (items) => {
+    document.getElementById('qItems').innerHTML = items.map(([h, t], i) => `<div class="InforInput__cover"><div class="InforInput__cover__content"><h3><span>必須</span> ${h}</h3><p class="QuestionText">${t}</p></div>` +
+      `<div class="InforInput__cover__select"><div class="cover_inner"><div class="InputBox"><label><input type="checkbox" name="q_${i + 1}[]" id="q_${i + 1}-同意する" value="同意する" class="FormTableList__input">同意する</label></div></div></div></div>`).join('');
+  };
   const cart = P.get('cart', null);
+  if (P.cfg().layout === 'real1212') {
+    document.querySelector('.SelectionArea__cover__Title').textContent = 'サンプルアイドル（練習）';
+    document.querySelector('.SelectionArea__cover .small').innerHTML = '一般販売 直前機材席開放販売（練習）<br><b>受付期間：</b>2099/12/12(土)10:00 ～ 2099/12/13(日)18:30まで';
+    document.querySelectorAll('.SelectionArea__other dd')[1].textContent = 'れんしゅう国際展示場(愛知県)';
+  }
   document.getElementById('sel').textContent = cart ? `${cart.seatName || '全席指定'} ${cart.count}枚` : '（選択中のチケットがありません）';
   document.getElementById('selDate').textContent = cart ? `${cart.disp} [開演]${cart.start}` : '';
   // 選んだ支払方法の説明だけを出す（本物と同じ。最初は前回の選択の説明が出ている）
   const showExp = () => {
-    const v = document.querySelector('input[name=PAYMENT_MTHD_SEL]:checked')?.value;
+    // 12/18版：何も選んでいないときは、いちばん上（PayPay）の説明が出ている（12/12 本物の記録と同じ）
+    const v = document.querySelector('input[name=PAYMENT_MTHD_SEL]:checked')?.value || '15';
     document.querySelectorAll('.PaymentMethod__main__explanation').forEach((d) => (d.style.display = d.dataset.for === v ? '' : 'none'));
   };
   document.querySelectorAll('input[name=PAYMENT_MTHD_SEL]').forEach((r) => r.addEventListener('change', showExp));
   // 本物では前回の選択が残っていることがあるので、支払方法をランダムに選んだ状態で始める
-  const pre = ['PAYMENT_MTHD_SEL-15', 'PAYMENT_MTHD_SEL-03', null][Math.floor(Math.random() * 3)];
+  const cfg = P.cfg();
+  // 12/18版：12/12 本番型は本物（M!LK 名古屋）と同じく、引取は「電子チケット」だけ（最初から選ばれている）・支払に店頭入金はない・支払は最初どれも選ばれていない
+  const real12 = cfg.layout === 'real1212';
+  if (real12) {
+    document.getElementById('TAKE_OVER_MTHD_SEL-1').closest('label').remove();
+    document.getElementById('TAKE_OVER_MTHD_SEL-3').checked = true;
+    document.getElementById('PAYMENT_MTHD_SEL-03').closest('label').remove();
+  }
+  const pre = real12 ? null : ['PAYMENT_MTHD_SEL-15', 'PAYMENT_MTHD_SEL-03', null][Math.floor(Math.random() * 3)];
   if (pre) document.getElementById(pre).checked = true;
   showExp();
 
   // 「引取方法に電子チケットがない公演」の設定（ILLIT 10/31 は「店頭」だけだった）
-  const cfg = P.cfg();
   if (cfg.noETicket) {
     document.getElementById('TAKE_OVER_MTHD_SEL-3').closest('label').remove();
     document.getElementById('TAKE_OVER_MTHD_SEL-1').checked = true;
@@ -127,7 +159,7 @@
   sync();
 
   // 11/15版：追加情報入力（M!LK の抽選で出た形。必須の「同意する」が並ぶ）
-  if (cfg.addInfo) document.getElementById('questionArea').style.display = '';
+  if (cfg.addInfo) { buildQ(Number(cfg.addInfoN) === 6 ? Q6 : Q3); document.getElementById('questionArea').style.display = ''; }
   const modal = document.getElementById('signup-modal');
   const err = document.getElementById('err');
   document.getElementById('NEXT_BUTTON').addEventListener('click', () => {
@@ -153,7 +185,7 @@
     document.getElementById('EL_TAKE_OVER_FR_TEL').value = '';
     document.getElementById('EL_TAKE_OVER_FR_TEL_CNF').value = '';
     P.mark('引取／支払方法の「次へ」');
-    location.href = cfg.question ? 'question.html' : 'confirm.html';
+    P.navWait('next', cfg.question ? 'question.html' : 'confirm.html'); // 12/18版：本物の返事の時間（0.2〜1.0秒）
   };
   modal.querySelector('.submit-next').addEventListener('click', goNext);
   modal.querySelector('.submit-back').addEventListener('click', () => modal.classList.remove('is-open'));

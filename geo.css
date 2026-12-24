@@ -1,0 +1,102 @@
+/* 12/18版：申し込みの画面（引取／支払・確認・クレジット）の「寸法」を本物に合わせる。
+   本物の記録（12/12 M!LK 名古屋・12/13・12/18）を、記録の中の CSS で 390px 幅に表示して測った数字だけを使う。
+   色・ロゴ・文面は練習サイトのまま（本物の CSS は写していない）。
+   合わせたもの：見出しの帯の高さ、枠と余白、文字の大きさと行の高さ、押す場所の大きさ（とくに「同意する」は小さい）、各欄の縦の位置 */
+body.geo { letter-spacing: .72px; }
+body.geo main { padding: 0; }
+/* 上の「申込情報・内容確認・完了」（本物：高さ61・文字12） */
+body.geo .TransitionMenu { margin: 0; height: 61px; box-sizing: border-box; padding: 8px 0; font-size: 12px; background: #f5f5f5; display: flex; }
+body.geo .TransitionMenu span { flex: 1; display: flex; align-items: flex-end; justify-content: center; height: 45px; font-size: 12px; }
+/* 画面の題名（本物：24px・太字・上から149） */
+body.geo .SelectionArea .area_inner { padding: 24px 16px 0; }
+body.geo .SelectionArea__main__SelectTitle { font-size: 24px; line-height: 28.8px; padding: 5px 0 5px 8px; margin: 0 0 16px; border-left: 4px solid #2b6f5e; }
+/* 公演の箱（本物：灰色の箱 16px 8px・題名20px） */
+body.geo .SelectionArea .main_inner { padding: 0 16px; }
+body.geo .SelectionArea__cover { background: #f5f5f5; padding: 16px 8px; margin: 0; border-radius: 0; }
+body.geo .SelectionArea__cover__Title { font-size: 20px; line-height: 28px; padding: 0 0 10px; margin: 0; letter-spacing: .72px; }
+body.geo .SelectionArea__cover .small, body.geo .SelectionArea__cover__List { font-size: 14px; line-height: 19.6px; }
+body.geo .SelectionArea__other { padding: 16px 8px 0; }
+body.geo .SelectionArea__other dt { font-size: 14px; line-height: 14px; font-weight: bold; margin: 8px 0 0; }
+body.geo .SelectionArea__other dt:first-child { margin-top: 8px; }
+body.geo .SelectionArea__other dd { font-size: 14px; line-height: 19.6px; margin: 0 0 6px; }
+/* 見出しの帯（本物：高さ60・20px・太字・白抜き）。色は練習サイトの深緑 */
+body.geo .CollectionMethod h2, body.geo .PaymentMethod h2, body.geo .SmartSetting h2, body.geo .InforInput h2 {
+  background: #24413a; color: #fff; text-align: center; font-size: 20px; line-height: 28px; padding: 16px 0; margin: 0; border: 0; }
+body.geo .CollectionMethod, body.geo .PaymentMethod, body.geo .SmartSetting, body.geo .InforInput { margin: 0; padding: 0; background: none; border: 0; }
+body.geo .CollectionMethod__main, body.geo .PaymentMethod__main, body.geo .SmartSetting__main { padding: 0; margin: 0; background: none; }
+body.geo .CollectionMethod { padding-bottom: 40px; margin-top: 40px; }
+body.geo .PaymentMethod { padding-bottom: 24px; }
+body.geo .SmartSetting { padding-bottom: 40px; }
+/* 引取方法・支払方法の枠（本物：枠線1px・角4・中の行は上下16） */
+body.geo #TAKE_OVER_MTHD_SEL, body.geo .paymentMethodBox { margin: 24px 16px 0; padding: 4px 0; border: 1px solid #717171; border-radius: 4px; background: #fff; }
+body.geo .paymentMethodBox { margin-bottom: 20px; }
+body.geo #TAKE_OVER_MTHD_SEL label, body.geo .paymentMethodBox label { display: flex; align-items: center; gap: 8px; margin: 0 16px; padding: 16px 0; font-size: 16px; line-height: 16px; font-weight: bold; border: 0; border-top: 1px dashed #ddd; min-height: 0; background: none; }
+body.geo #TAKE_OVER_MTHD_SEL label:first-child, body.geo .paymentMethodBox label:first-child { border-top: 0; }
+body.geo #TAKE_OVER_MTHD_SEL input, body.geo .paymentMethodBox input { width: 13px; height: 13px; margin: 0; }
+body.geo .PaymentMethod .detail { text-align: right; padding: 0 24px 0 0; margin: 0; font-size: 16px; line-height: 20px; }
+body.geo .PaymentMethod__main__explanation { margin: 35px 16px 0; padding: 0; background: none; border: 0; }
+body.geo .PaymentMethod__main__explanation h4 { font-size: 16px; line-height: 16px; padding: 0 0 8px; margin: 0; }
+body.geo .PaymentMethod__main__explanation p { font-size: 14px; line-height: 22.4px; margin: 0; }
+/* 電話番号（本物：説明16px太字・行25.6／注14px・行22.4／欄は高さ50） */
+body.geo .SmartSetting__main__cover { padding: 24px 16px 0; background: none; border: 0; }
+body.geo .SettingText { font-size: 16px; line-height: 25.6px; font-weight: bold; margin: 0; }
+body.geo .ExpText { font-size: 14px; line-height: 22.4px; padding: 8px 0 0; margin: 0; }
+body.geo .SmartSetting dl { margin: 0; }
+body.geo .SmartSetting dt { font-size: 16px; line-height: 16px; font-weight: bold; padding: 30px 0 8px; margin: 0; }
+body.geo .SmartSetting dd { margin: 0; }
+body.geo #EL_TAKE_OVER_FR_TEL, body.geo #EL_TAKE_OVER_FR_TEL_CNF { box-sizing: border-box; width: 100%; height: 50px; padding: 0 16px; font-size: 14px; border: 1px solid #717171; border-radius: 2px; }
+/* 追加情報入力（本物：各項目＝見出し16px太字・本文14px／行19.6・「同意する」は小さな四角と文字だけ＝押せる所は85×30） */
+body.geo .InforInput .infor_inner { padding: 0; }
+body.geo .InforInput__main { padding: 24px 16px; margin: 0; background: none; border: 0; }
+body.geo .InforInput__main h3 { font-size: 16px; line-height: 16px; margin: 0; }
+body.geo .InforInput__main .text { font-size: 14px; line-height: 19.6px; padding: 13px 0 0; margin: 0; }
+body.geo #questionArea .InforInput__cover { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+body.geo #questionArea .InforInput__cover__content { padding: 16px; background: #f5f5f5; } /* 本物：見出しと本文は薄い灰色の箱の中、「同意する」は箱の外 */
+body.geo #questionArea .InforInput__cover h3 { display: flex; align-items: center; font-size: 16px; line-height: 22.4px; margin: 0; }
+body.geo #questionArea .InforInput__cover h3 span { font-size: 12px; line-height: 16.8px; padding: 6px; margin: 0 8px 0 0; border: 1px solid #c0392b; color: #c0392b; background: #fff; border-radius: 2px; font-weight: normal; }
+body.geo #questionArea .QuestionText { font-size: 14px; line-height: 19.6px; padding: 8px 0 0; margin: 0; }
+body.geo #questionArea .InforInput__cover__select { padding: 24px 16px 32px; margin: 0; background: none; border: 0; }
+body.geo #questionArea .InforInput__cover__select .cover_inner, body.geo #questionArea .InputBox { padding: 0; margin: 0; border: 0; background: none; }
+body.geo #questionArea .InforInput__cover label { display: inline-flex; align-items: center; width: auto; min-height: 0; padding: 0 0 8px; margin: 0; border: 0; background: none; font-size: 16px; line-height: 22.4px; font-weight: bold; box-shadow: none; }
+body.geo #questionArea .InforInput__cover input[type=checkbox] { width: 13px; height: 13px; margin: 0 8px 0 0; transform: none; }
+/* 「次へ」（本物：高さ53・角丸・上下16） */
+body.geo .ButtonArea { padding: 0 16px; margin: 0; }
+body.geo #NEXT_BUTTON { box-sizing: border-box; display: block; width: 100%; height: 53px; padding: 16px; font-size: 16px; line-height: 19.2px; border-radius: 100px; font-weight: bold; }
+/* 「次へ」「チケットを選びなおす」の入れ物（本物：追加情報の最後の項目のあと、上32） */
+body.geo .InforInput:not(#questionArea) .InforInput__cover__select { padding: 32px 16px 40px; margin: 0; }
+body.geo .InforInput:not(#questionArea) .InforInput__cover { padding: 0; margin: 0; border: 0; background: none; box-shadow: none; }
+body.geo #TKT_RE_SEL { box-sizing: border-box; display: block; width: 100%; height: 53px; margin: 16px 0 0; border-radius: 100px; font-size: 16px; }
+/* 先着予約確認（本物：灰色の帯＝高さ60・題名20px／中身は上24・下32／追加情報確認は薄い灰色の箱） */
+body.geo .ReservationScreen__cover { padding: 16px; margin: 0; background: #eaeaea; border: 0; }
+body.geo .ReservationScreen__cover h3 { font-size: 20px; line-height: 28px; margin: 0; padding: 0; }
+body.geo .ReservationScreen__content { padding: 24px 16px 32px; margin: 0; border: 0; background: none; }
+body.geo .ReservationScreen__content .ContentName, body.geo .ReservationScreen__content .SelectionName { font-size: 16px; line-height: 22.4px; font-weight: bold; padding: 0 0 8px; margin: 0; }
+body.geo .ReservationScreen__required { padding: 16px; margin: 0; background: #f5f5f5; }
+body.geo .ReservationScreen__required h3 { font-size: 16px; line-height: 22.4px; margin: 0; padding: 0; background: none; }
+body.geo .ReservationScreen__required .QuestionText { font-size: 14px; line-height: 19.6px; padding: 8px 0 0; margin: 0; }
+body.geo .ReservationScreen__content .AnswerText { font-size: 16px; line-height: 22.4px; margin: 0; }
+/* クレジット情報入力（本物：題名24px・カードの選択は枠の中・「登録されているクレジットカード」は左に色の線・欄は高さ50・セキュリティコードの欄は幅164・ボタンは高さ53） */
+body.geo .cr .TransitionMenu.cr4 span { flex: 1; }
+body.geo .crIn { padding: 24px 16px 40px; }
+body.geo .cr .SubTitle { font-size: 24px; line-height: 28.8px; padding: 5px 0 5px 8px; margin: 0 0 16px; border-left: 4px solid #2b6f5e; }
+body.geo .crAvail { font-size: 16px; line-height: 22.4px; font-weight: bold; margin: 0; }
+body.geo .crCards { height: 54px; }
+body.geo .crChoice { border: 1px solid #717171; border-radius: 4px; padding: 4px 16px; margin: 0 0 32px; }
+body.geo .crChoice label { display: flex; align-items: center; gap: 8px; padding: 14px 0; margin: 0; font-size: 16px; font-weight: bold; border: 0; border-top: 1px solid #bbb; background: none; min-height: 0; }
+body.geo .crChoice label:first-child { border-top: 0; }
+body.geo .crChoice input { width: 13px; height: 13px; margin: 0; }
+body.geo .CreditTitle { font-size: 20px; line-height: 28px; padding: 3px 0 3px 8px; margin: 0 0 18px; border-left: 4px solid #2b6f5e; }
+body.geo .crLbl { font-size: 16px; line-height: 22.4px; font-weight: bold; margin: 0 0 8px; }
+body.geo .crNote { font-weight: bold; }
+body.geo .crVal { font-size: 14px; margin: 0 0 22px; }
+body.geo .cr input[type=text], body.geo .cr input[type=password] { box-sizing: border-box; display: block; width: 100%; height: 50px; padding: 0 16px; font-size: 14px; border: 1px solid #717171; border-radius: 2px; margin: 0 0 32px; }
+body.geo .cr input.crSec { width: 164px; margin-bottom: 8px; }
+body.geo .crExp { display: flex; gap: 8px; margin: 0 0 32px; } body.geo .crExp select { flex: 1; height: 50px; }
+body.geo .cr .NoteText { font-size: 14px; line-height: 22.4px; margin: 0 0 4px; }
+body.geo .cr .ButtonArea { padding: 26px 0 0; }
+body.geo .cr .err { margin: 0; min-height: 28px; }
+body.geo .cr .ButtonArea .Button { box-sizing: border-box; display: block; width: 100%; height: 53px; border-radius: 100px; font-size: 16px; font-weight: bold; margin: 0 0 32px; padding: 0; }
+/* 12/18版：アンケート入力の入力欄（本物：欄の高さ50・枠1px・下に「未入力です」の知らせ） */
+body.geo #questionArea .InforInput__cover dl, body.geo #questionArea .InforInput__cover dd { margin: 0; }
+body.geo #questionArea .InforInput__cover input[type=text] { box-sizing: border-box; width: 100%; height: 50px; padding: 0 16px; font-size: 16px; border: 1px solid #717171; border-radius: 2px; }
+body.geo #questionArea ol { list-style: none; margin: 0; padding: 0; } body.geo #questionArea li.error { color: #c0392b; font-size: 14px; }

@@ -4,187 +4,329 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <meta name="robots" content="noindex">
-<!-- 練習用の在庫パネル（12/11版）。案内版の帯はこの画面では出ない（ltg-practice の目印を付けていない）。
-     本物の在庫パネルと同じく、受付開始の0.1秒後にボタンが押せるようになる。押した速さを測って、完了画面の一覧に残す -->
-<title>在庫パネル（練習）｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<!-- 練習用の公演ページ＋在庫パネル（12/12版・午後）。案内版の帯はこの画面では出ない（ltg-practice の目印を付けていない）。
+     公演ページは本物の並び（チケット詳細 → 日程・席種を選択 → 日付ごとの枠 → 回のタブ → 席種）に寄せ、
+     その上に本物の在庫パネル（v1.2.12）と同じ形の練習用パネルを重ねる。回のタブを押すと、その回の在庫が「保存」される -->
+<title>公演ページ＋在庫パネル（練習）｜れんしゅうチケット</title>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
+<script src="panelsim.js?v=20261224b"></script>
 <style>
-.pn{background:var(--card,#fff);border:2px solid #0a6e5c;border-radius:12px;overflow:hidden;position:fixed;left:8px;right:8px;top:64px;z-index:60;max-height:calc(100vh - 150px);overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.pn[hidden]{display:none}
-.pn .h button{background:#fff;color:#0a6e5c;border:0;border-radius:6px;padding:6px 10px;font-weight:bold;font-size:14px}
-#tk{position:fixed;right:10px;top:70px;z-index:59;background:#2f6b57;color:#fff;border:0;border-radius:24px;padding:12px 16px;font-weight:bold;font-size:16px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.tags span{border:1px solid var(--line,#ccc);border-radius:6px;padding:4px 10px;font-size:13px;background:var(--card,#fff)}
-.perf{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:10px;margin:12px 0;overflow:hidden}
-.perf .d{padding:14px 16px;display:flex;justify-content:space-between;gap:8px}.perf .d b{display:block;font-weight:normal;font-size:17px}.perf .st{color:#2f6b57;font-weight:bold;white-space:nowrap}
-.perf .more{border-top:1px solid var(--line,#ddd);text-align:center;padding:12px;color:#2a7ad6}
-#busy{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:80;display:flex;align-items:center;justify-content:center}#busy[hidden]{display:none}
-#busy div{background:#fff;color:#222;border-radius:12px;padding:20px;max-width:320px;text-align:center}#busy button{margin-top:12px;min-height:44px;width:100%;border:0;border-radius:8px;background:#2f6b57;color:#fff;font-weight:bold}
-.pn .h{background:#0a6e5c;color:#fff;font-weight:bold;padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
-.pn .h small{font-weight:normal;opacity:.85}
-.pn .bd{padding:10px 12px}
-.clock{font-size:64px;font-weight:800;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums;min-height:72px}
-.clock.sig{color:#ff4a1c}
-.cap{text-align:center;color:var(--sub);font-size:14px;min-height:1.5em;margin-bottom:8px}
-.wish{margin:0;padding:0;list-style:none}
-.wish li{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;font-size:15px}
-.wish li.cur{border-color:#0a6e5c;background:rgba(10,110,92,.08);font-weight:bold}
-.wish li.out{opacity:.5;text-decoration:line-through}
-.wish b{min-width:1.6em;text-align:center}
-.wish select{margin-left:auto;font-size:16px;min-height:40px;max-width:60%}
-#go{display:block;width:100%;min-height:92px;border:0;border-radius:14px;font-size:22px;font-weight:800;color:#fff;background:#c3c3c3;margin-top:8px;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#go.live{background:#0a6e5c}
-#go.miss{animation:shake .25s}
+body{background:#fff;padding-bottom:40px}
+.pbar{background:#fff8e1;border-bottom:1px solid #f0d58a;padding:6px 12px;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pbar b{font-variant-numeric:tabular-nums}
+.pbar button{font-size:12px;padding:4px 8px;border:1px solid #c9a227;background:#fff;border-radius:6px}
+.SiteHead{border-bottom:1px solid #e3e3e3;text-align:center;padding:12px 8px;font-weight:bold;font-size:16px;position:relative}
+.SiteHead small{position:absolute;left:12px;top:14px;font-size:12px;color:#2b6f5e;font-weight:bold}
+.Wrap{padding:16px 16px 4px;max-width:640px;margin:0 auto}
+.TicketTitle{font-size:19px;margin:4px 0 10px;line-height:1.45}
+.Tags{margin-bottom:8px}.Tag{border-radius:3px}.Tag.-alert{border-color:#e07a00;color:#e07a00}
+.Desc{font-size:14px;margin:0 0 16px}
+.STitle{font-size:15px;font-weight:bold;border-bottom:2px solid #2b6f5e;padding-bottom:4px;margin:18px 0 8px}
+.Text{font-size:14px;margin:0}
+.more{font-size:13px;color:#2a7ad6}
+.SelHead{background:#24413a;color:#fff;text-align:center;font-weight:bold;padding:12px;margin-top:22px}
+.SelBg{background:#e4f1ee;padding:22px 12px 40px}
+.VS{display:flex;background:#fff;border-radius:22px;padding:3px;max-width:420px;margin:0 auto 22px;border:1px solid #cfe2dc}
+.VS button{flex:1;border:0;background:none;border-radius:20px;padding:9px;font-size:14px;color:#555}
+.VS button.on{background:#2b6f5e;color:#fff;font-weight:bold}
+.Period{font-size:14px;font-weight:bold;border-left:4px solid #2b6f5e;padding-left:8px;margin:0 0 6px}
+.Switch{font-size:13px;margin:10px 0 14px;display:flex;align-items:center;gap:8px}
+.AB{background:#fff;border-radius:10px;margin:0 0 14px;box-shadow:0 1px 3px rgba(0,0,0,.12);overflow:hidden}
+.AB__h{padding:16px 14px 12px;min-height:117px;box-sizing:border-box;border-bottom:1px solid #e6e6e6}
+.AB__t{font-size:14px;font-weight:bold;margin:0}
+.AB__p{font-size:12px;color:#666;margin:2px 0 8px}
+.AB__d{display:flex;justify-content:space-between;align-items:baseline}
+.AB__d b{font-size:17px}
+.AB__st{font-size:13px;font-weight:bold;color:#2b6f5e}
+.AB__st.sold{color:#999}
+.AB__in{border-top:1px solid #eee}
+.AB__in:first-of-type{border-top:0}
+.AB__info{display:flex;align-items:center;justify-content:space-between;min-height:53px;box-sizing:border-box;padding:0 24px 0 14px;cursor:pointer}
+.AB__time{list-style:none;margin:0;padding:0;font-size:14px;display:flex;gap:14px}
+.AB__tg{width:16px;height:16px;padding:0;border:0;background:none;color:#2b6f5e;font-size:13px;line-height:16px;transition:transform .2s} /* 12/18版：本物と同じく小さな矢印（16×16）。押すのは行のどこでもよい（本物も同じ） */
+.AB__in[aria-expanded="true"] .AB__tg{transform:rotate(180deg)}
+.AB__items{list-style:none;margin:0;padding:0 0 4px;display:none}
+.AB__in[aria-expanded="true"] .AB__items{display:block}
+.AB__load{padding:10px 14px;color:#888;font-size:13px}
+.AB__it{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-top:1px dashed #e2e2e2}
+.AB__it a{color:#1e66c8;font-weight:bold;text-decoration:underline}
+.AB__it .pr{font-size:13px;color:#444}
+.AB__it .st{font-size:13px;font-weight:bold;color:#2b6f5e;white-space:nowrap}
+.AB__it.sold a{color:#999;text-decoration:none}.AB__it.sold .st{color:#999}
+.saved{font-size:11px;color:#0a6e5c;padding:0 14px 8px}
+.foot{padding:16px;font-size:13px}
+/* 練習用の在庫パネル（本物の #ltp と同じ形） */
+#ltp-toggle{position:fixed;right:8px;top:110px;z-index:2147483646;background:#0a6e5c;color:#fff;border:0;border-radius:22px;padding:9px 13px;font:bold 14px -apple-system,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#ltp{position:fixed;left:6px;right:6px;top:56px;max-height:calc(100vh - 70px);overflow:auto;z-index:2147483646;background:#fff;color:#222;border:2px solid #0a6e5c;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.35);font:14px/1.45 -apple-system,sans-serif;display:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#ltp .h{position:sticky;top:0;background:#0a6e5c;color:#fff;padding:8px 10px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;z-index:1}
+#ltp .h button{background:#fff;color:#0a6e5c;border:0;border-radius:6px;padding:3px 9px;font-weight:bold}
+#ltp .b{padding:8px 10px}
+#ltp .perf{border:1px solid #ccc;border-radius:8px;margin:8px 0;padding:6px 8px}
+#ltp .perf .pt{font-weight:bold}
+#ltp .perf .ps{font-size:12px;color:#666}
+#ltp .seat{display:flex;align-items:center;gap:8px;padding:9px 4px;border-top:1px dashed #ddd}
+#ltp .seat .no{flex:0 0 30px;height:30px;border-radius:15px;border:2px solid #0a6e5c;color:#0a6e5c;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:17px}
+#ltp .seat.on{background:#e6f4f1}
+#ltp .seat.on .no{background:#0a6e5c;color:#fff}
+#ltp .seat.rej{color:#999}
+#ltp .seat.rej b{text-decoration:line-through}
+#ltp .rj{color:#c0392b;font-weight:bold;font-size:12px}
+#ltp .row{display:flex;gap:8px;align-items:center;margin:8px 0}
+#ltp select{font-size:16px;padding:4px 8px;width:auto}
+#ltp .apply{position:sticky;bottom:0;background:#fff;padding:8px 10px;border-top:1px solid #ddd}
+#ltp .apply button.go{width:100%;padding:13px;border:0;border-radius:24px;background:#d6005a;color:#fff;font:bold 16px -apple-system,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent}
+#ltp .apply button.go:disabled{background:#aaa}
+#ltp .apply button.go.big{padding:26px 10px;border-radius:18px;font-size:19px;line-height:1.3}
+#ltp .apply button.go.big .cd{display:block;font-size:44px;font-weight:900;letter-spacing:1px}
+#ltp .apply button.go.big:not(:disabled){background:#e00034;box-shadow:0 0 0 4px #ffd400}
+#ltp .apply button.go.miss{animation:shake .25s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.res{font-size:14px;margin-top:8px;font-variant-numeric:tabular-nums;min-height:1.4em}
-@media (prefers-reduced-motion:reduce){#go.miss{animation:none}}
+@media (prefers-reduced-motion:reduce){#ltp .apply button.go.miss{animation:none}}
+#ltp .st{font-size:12px;color:#444;margin-top:4px;min-height:1em}
+#ltp .clk{font-size:11px;color:#666}
+#ltp .res{font-size:12px;color:#0a6e5c;font-variant-numeric:tabular-nums;min-height:1em}
+#ltp .warn{color:#b35c00;font-size:12px}
+#ltp .hint{font-size:12px;color:#555}
+#ltp .clr{background:none;border:1px solid #999;border-radius:6px;padding:2px 8px;font-size:12px;color:#555}
+.pmodal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px}
+.pmodal[hidden]{display:none}
+.pmodal>div{background:#fff;color:#222;border-radius:12px;padding:20px;max-width:340px;text-align:center}
+.pmodal button{margin-top:10px;min-height:44px;width:100%;border:0;border-radius:8px;background:#2b6f5e;color:#fff;font-weight:bold;font-size:15px}
+.pmodal button.sub{background:#fff;color:#2b6f5e;border:1px solid #2b6f5e}
 </style>
 </head>
 <body>
-<div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
-<main>
-  <h1 id="title">練習公演</h1>
-  <div class="tags"><span id="stTag">発売前</span><span>先着</span><span>スマートフォン受付のみ</span></div>
-  <p class="filler">受付期間：開始の20秒後から ／ ※１回の予約で購入できる枚数は最大1枚です。（練習用の架空の公演です。本物と同じく、公演ページの上に在庫パネルが開きます）</p>
-  <div id="perfs"></div>
-  <button id="tk" type="button" hidden>🎫 パネル</button>
-  <div id="busy" hidden><div><p>ただいま混み合っています。<br>しばらくたってから再度、お手続きください。</p><button type="button" id="busyClose">閉じる</button></div></div>
-  <div class="pn" id="pn">
-    <div class="h">在庫パネル（練習） <small id="mode"></small><button type="button" id="pnClose">閉じる</button></div>
-    <div class="bd">
-      <div class="clock" id="clock">--</div>
-      <div class="cap" id="cap"></div>
-      <ul class="wish" id="wish"></ul>
-      <button id="go" type="button">申し込みへ進む</button>
-      <div class="res" id="res"></div>
-    </div>
-  </div>
-  <p><a href="index.html">練習の設定へ ▶</a></p>
-</main>
+<div class="ph">れんしゅうチケット<small>練習用の架空のサイト（公演ページ＋在庫パネルの練習）</small></div>
+<div class="pbar"><span>練習：<b id="pbLeft">--</b></span><button type="button" id="pb10">10秒後に発売にする</button><button type="button" id="pbAgain">最初から</button><a href="index.html">設定 ▶</a></div>
+<div class="SiteHead"><small>れんしゅう</small>チケット詳細</div>
+<div class="Wrap">
+  <h2 class="TicketTitle">🎫 <span id="ttl"></span></h2>
+  <ul class="Tags" id="tags"><li class="Tag -before-release" id="stTag">発売前</li><li class="Tag">先着</li><li class="Tag -alert">スマートフォン受付のみ</li></ul>
+  <p class="Desc">先着 一般販売（直前機材席開放販売・練習）</p>
+  <h3 class="STitle">受付期間</h3><p class="Text" id="period"></p>
+  <h3 class="STitle">受付方法</h3><p class="Text">Web（スマートフォン）<br><small>※店頭受付なし（練習用の文面です）</small></p>
+  <h3 class="STitle">Lコード</h3><p class="Text" id="lc"></p>
+  <h3 class="STitle">詳細</h3><p class="Text">出演：<br>サンプルアイドル（練習用の架空の出演者）</p>
+  <p class="Text" style="margin-top:12px">注意事項：<br>※未就学児入場不可。<br>※お席は当日、会場でご案内します。<br>※チケットはご予約後のキャンセルはできません。<br>※開場の時間は変わることがあります。（練習用の文面です）</p>
+  <p class="Text" style="margin-top:12px">お問い合わせ：<br>れんしゅう事務局（練習用・架空）</p>
+  <div style="background:#f5f5f5;padding:14px 12px;margin:16px 0 0;font-size:12px;line-height:1.7;color:#444">※決済方法でクレジットカードを選んだときに申し込みができない場合は、時間をおいてからお試しください。（練習用）<br>-------------<br>※１回の予約で購入できる枚数は最大1枚です。<br>※お申し込みはお一人様各公演につき1回までです。（練習なので何回でもできます）</div>
+</div>
+<div class="SelHead">日程・席種を選択</div>
+<div class="SelBg">
+  <div class="VS"><button type="button" class="on">一覧</button><button type="button" id="calBtn">カレンダー</button></div>
+  <p class="Period">公演期間<br><span id="pdays"></span></p>
+  <p class="Switch"><input type="checkbox" id="onlySale"> <label for="onlySale">発売中のチケットのみ表示</label></p>
+  <div id="ticket"></div>
+</div>
+<div class="foot"><a href="index.html">練習の設定へ ▶</a></div>
+
+<button id="ltp-toggle" type="button">🎫 パネル</button>
+<div id="ltp">
+  <div class="h"><span>在庫パネル v1.2.16（練習）</span><button type="button" id="pnClose">閉じる</button></div>
+  <div class="b"><div class="st">在庫は、公演ページで回のタブを押すと保存されます（パネルからは取りに行きません）。<br>座種を押した順に ①②③ の希望になります（もう一度押すと外れる）。予約枚数終了（✖）になった希望は自動で外れ、残りが繰り上がります。</div></div>
+  <div class="b" id="pnBody"></div>
+  <div class="apply"><div class="row" id="cntRow" hidden><span>枚数</span><select><option>1</option></select><span class="hint" id="cntHint"></span></div>
+    <button type="button" class="go" id="go" disabled>座種を選んでください</button><div class="st" id="pnSt"></div><div class="res" id="res"></div><div class="clk">時計：練習なので、この端末の時計のまま（本物はサーバーとの差を測って、押せる時刻を合わせる）</div></div>
+</div>
+<div class="pmodal" id="busy" hidden><div><p>ただいま混み合っています。<br>しばらくたってから再度、お手続きください。</p><button type="button" id="busyClose">閉じる</button></div></div>
+<div class="pmodal" id="siteHint" hidden><div><p><b>練習のご注意</b><br>本番では、この一覧の席種から（枚数を選ぶ画面から）は申し込みません。<br>パネル（🎫）の「申し込みへ進む」を押します。</p><button type="button" id="hintPanel">🎫 パネルを開く</button><button type="button" class="sub" id="hintClose">閉じる</button></div></div>
+
 <script>
 (() => {
-  // 12/12：panel.html?start=1 で開くと、「12/12 M!LK本番型」の設定を入れて、20秒後に発売で始める
-  //   （設定のページが古いまま表示されるときの近道。新しいファイルなので古いものが残らない）
+  // ---- 近道：panel.html?start=real ／ busy ／ real0 ／ 1（11/21 M!LK型）。&sec=秒 で発売までの時間（既定30秒。準備に回のタブ3つ・希望3つを押すため） ----
   const qs = new URLSearchParams(location.search);
-  // 12/12：start=real は本番（12/12 10:00）と同じ回・席種。start=real0 は売り切れなし
   const st0 = qs.get('start');
-  if (st0 === '1' || st0 === 'real' || st0 === 'real0' || st0 === 'busy') {
-    const c0 = P.cfg();
-    const c1 = Object.assign({}, c0, { layout: st0 === '1' ? 'milk' : 'real1212', realSoldFirst: st0 === 'real' || st0 === 'busy', milkSold: '1', delaySec: 20, sorryRate: st0 === 'busy' ? 50 : 20, busyRate: st0 === 'busy' ? 30 : 0, reopenSorryRate: st0 === 'busy' ? 30 : 20,
-      longConfirm: true, sorryWait: true, consent: true, panel: true, needLogin: false, sold29: false, sold28: false, hideSold: false, twoShows: false,
-      renameSeats: false, itemAuth: false, noETicket: false, question: false, slowRes: false, sorryNoCookie: false, sorryKeepCart: false, addInfo: false,
+  // 12/18版：start=q は 12/18 19:00 SUPER★DRAGON 型（電話番号のあと「同意して次へ」→ アンケート入力（同意する・氏名・電話・メール）→ アンケート確認）
+  if (['1', 'real', 'real0', 'busy', 'q'].includes(st0)) {
+    const sec = Math.max(5, Math.min(600, Number(qs.get('sec')) || 30));
+    const c1 = Object.assign({}, P.cfg(), { layout: st0 === '1' ? 'milk' : 'real1212', realSoldFirst: st0 === 'real' || st0 === 'busy', realSold: st0 !== 'real0', milkSold: '1', delaySec: sec,
+      sorryRate: st0 === 'busy' ? 50 : st0 === 'real0' ? 0 : 20, busyRate: st0 === 'busy' ? 30 : 0, reopenSorryRate: st0 === 'busy' ? 30 : st0 === 'real0' ? 0 : 20,
+      longConfirm: true, sorryWait: true, consent: st0 === '1', panel: true, needLogin: false, sold29: false, sold28: false, hideSold: false, twoShows: false, // 12/18版：consent は 12/12 本番（先着予約確認に「同意事項」のチェック欄がなかった）に合わせて、11/21型（start=1）だけオン
+      renameSeats: false, itemAuth: false, noETicket: false, question: st0 === 'q', questionType: 'q1218', slowRes: false, sorryNoCookie: false, sorryKeepCart: false,
+      addInfo: st0 !== '1' && st0 !== 'q', addInfoN: st0 === '1' ? 3 : 6, // 12/12版（午後）：12/12本番と同じく、電話番号の下に追加情報「同意する」6つ
       stockMode: 'C', blankStock: true, soldSeats: [] });
-    c1.startAt = Date.now() + 20000;
+    c1.startAt = Date.now() + sec * 1000;
     P.set('cfg', c1); P.reset();
-    qs.delete('start'); if (!qs.has('gLcode')) qs.set('gLcode', '99998');
+    ['start', 'sec', 'n'].forEach((k) => qs.delete(k)); qs.set('gLcode', PS.lcode());
     history.replaceState(null, '', 'panel.html?' + qs.toString());
   }
   const cfg = P.cfg();
-  const GO_DELAY = 100; // 本物の在庫パネルと同じ（受付開始＋0.1秒）
-  const MILK = cfg.layout === 'milk';
-  const REAL = cfg.layout === 'real1212'; // 12/12 10:00 本番と同じ回・席種（3回 × 指定席・着席指定席・注釈付指定席、各 ¥11,500、最大1枚）
-  // 練習サイトの公演・席種（order.html と同じ中身）
-  const milkSoldKeys = { none: [], '1': ['M22B'], '12': ['M22B', 'M22A'], '123': ['M22B', 'M22A', 'M21'] }[cfg.milkSold || '1'] || [];
-  const SHOWS = REAL ? [
-    { ymd: '20991212', disp: '2099/12/12(土)', start: '17:00', key: 'R12', sold: false },
-    { ymd: '20991213', disp: '2099/12/13(日)', start: '12:30', key: 'R13A', sold: false },
-    { ymd: '20991213', disp: '2099/12/13(日)', start: '17:30', key: 'R13B', sold: false },
-  ] : MILK ? [
-    { ymd: '20991121', disp: '2099/11/21(土)', start: '18:00', key: 'M21', sold: false },
-    { ymd: '20991122', disp: '2099/11/22(日)', start: '12:30', key: 'M22A', sold: false },
-    { ymd: '20991122', disp: '2099/11/22(日)', start: '17:30', key: 'M22B', sold: false },
-  ] : [
-    { ymd: '20991128', disp: '2099/11/28(土)', start: '18:00', key: 'P28', sold: cfg.sold28 },
-    ...(cfg.twoShows ? [{ ymd: '20991129', disp: '2099/11/29(日)', start: '12:30', key: 'P29A', sold: !!cfg.soldShow1 }] : []),
-    { ymd: '20991129', disp: '2099/11/29(日)', start: '17:00', key: 'P29', sold: cfg.sold29 },
-  ];
-  const SEATS = REAL ? [
-    { cd: '001', name: '指定席', price: '11,500' }, { cd: '003', name: '着席指定席', price: '11,500' }, { cd: '004', name: '注釈付指定席', price: '11,500' },
-  ] : MILK ? [
-    { cd: '001', name: '指定席', price: '11,500' }, { cd: '002', name: '着席指定席', price: '11,500' },
-    { cd: '003', name: '注釈付指定席', price: '11,500' }, { cd: '004', name: '立見', price: '11,000' },
-  ] : cfg.seats4 ? [
-    { cd: '001', name: '指定席', price: '11,500' }, { cd: '004', name: '注釈付指定席', price: '11,500' },
-    { cd: '005', name: '立ち位置指定', price: '11,000' }, { cd: '006', name: '注釈付立ち位置指定', price: '11,000' },
-  ] : [{ cd: '001', name: '全席指定', price: '8,800' }];
-  const soldSeats = Array.isArray(cfg.soldSeats) ? cfg.soldSeats : [];
-  const isSold = (d, s) => !!d.sold || soldSeats.includes(`${d.key}|${s.cd}`) || (MILK && s.name === '立見' && milkSoldKeys.includes(d.key));
-  const OPTS = [];
-  SHOWS.forEach((d) => SEATS.forEach((s) => OPTS.push({ id: `${d.key}|${s.cd}`, d, s, label: `${d.disp} ${d.start} ${s.name}` })));
-  document.getElementById('title').textContent = REAL ? 'サンプルアイドル ARENA TOUR（練習・12/12 10:00 本番型）' : MILK ? 'サンプルアイドル ARENA TOUR（練習・M!LK型）' : '練習公演「サンプルバンド」';
-
-  // 希望（①②③）：最初は M!LK型なら ①11/22 17:30 立見 ②11/22 12:30 立見 ③11/21 18:00 立見
-  const defWish = REAL ? ['R13B|001', 'R13A|001', 'R12|001'] : MILK ? ['M22B|004', 'M22A|004', 'M21|004'] : OPTS.slice(0, 3).map((o) => o.id);
-  let wish = P.get('panelWish', null); if (!Array.isArray(wish) || wish.length !== 3 || !wish.every((id) => OPTS.some((o) => o.id === id))) wish = defWish;
-  let cur = Number(P.get('panelCur', 0)) || 0;
-  // 「ご案内」（予約枚数終了）から戻ったら、次の希望へ（本物のパネルと同じ）
-  const fromNotice = new URLSearchParams(location.search).has('c_SEARCH_TICKET_DATA');
-  if (fromNotice) { cur = Math.min(cur + 1, 2); P.set('panelCur', cur); P.mark(`予約枚数終了 → 第${cur + 1}希望へ`); }
-  if (P.get('fromSorry', false)) P.del('fromSorry');
-  // 前の練習で案内版が覚えた「公演ページ」（order.html）に戻されないよう消す（パネルの練習では、アクセス集中から戻る先はこのページ）
+  // アクセス集中から開き直したら、またアクセス集中になることがある（本物でもあった）
+  const from = P.get('pFrom', null);
+  if (from && from.k === 'busy' && Date.now() - from.t < 60000 && P.get('fromSorry', false) && P.chance(cfg.reopenSorryRate)) { P.del('fromSorry'); P.toSorry(); return; }
+  P.del('fromSorry');
   try { sessionStorage.removeItem('ltSidGuide:orderUrl'); } catch (e) {}
 
-  // 公演ページ（チケット一覧）の見た目：日付ごとのカード
-  const byDay = {}; SHOWS.forEach((d) => (byDay[d.disp] = byDay[d.disp] || []).push(d));
-  const OPEN = { '17:00': '16:00', '12:30': '11:30', '17:30': '16:30', '18:00': '17:00' };
-  document.getElementById('perfs').innerHTML = Object.keys(byDay).map((k) => `<div class="perf"><div class="d"><div><b>${k}</b>` +
-    byDay[k].map((d) => `<small>開場 ${OPEN[d.start] || ''} ／ 開演 ${d.start}</small><br>`).join('') + `</div><span class="st perfSt">発売前</span></div><div class="more">席種・料金を見る ▼</div></div>`).join('');
-  const pn = document.getElementById('pn'), tk = document.getElementById('tk');
-  document.getElementById('pnClose').addEventListener('click', () => { pn.hidden = true; tk.hidden = false; P.mark('パネルを閉じた'); });
-  tk.addEventListener('click', () => { pn.hidden = false; tk.hidden = true; P.mark('帯の「🎫」でパネルを開いた'); });
-  // 混み合っています（本物では公演ページのタブなどで出る小窓）：閉じたら、もう一度押せる
-  document.getElementById('busyClose').addEventListener('click', () => { document.getElementById('busy').hidden = true; sent = false; go.classList.add('live'); });
-  const wl = document.getElementById('wish');
-  const draw = () => {
-    wl.innerHTML = wish.map((id, i) => `<li class="${i === cur ? 'cur' : i < cur ? 'out' : ''}"><b>${'①②③'[i]}</b><select data-i="${i}">` +
-      OPTS.map((o) => `<option value="${o.id}"${o.id === id ? ' selected' : ''}>${o.label}</option>`).join('') + '</select></li>').join('');
-  };
-  draw();
-  wl.addEventListener('change', (e) => { const i = Number(e.target.dataset.i); wish[i] = e.target.value; P.set('panelWish', wish); });
+  const $ = (id) => document.getElementById(id);
+  const startAt = PS.startAt(), unlock = startAt + PS.GO_DELAY;
+  const fmtStart = () => { const d = new Date(startAt), p = (n) => String(n).padStart(2, '0'); return `2099/12/12(土) ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
+  $('ttl').textContent = PS.title(); $('lc').textContent = PS.lcode();
+  $('period').textContent = `${fmtStart()} ～ 2099/12/13(日) 23:59まで（練習：この端末の時刻）`;
 
-  const startAt = Number(cfg.startAt) || 0;
-  const unlock = startAt + GO_DELAY;
-  const go = document.getElementById('go'), clock = document.getElementById('clock'), cap = document.getElementById('cap');
-  document.getElementById('mode').textContent = '受付開始＋0.1秒';
-  let live = false, downAt = 0, sent = false, miss = 0, liveAt = 0;
-  const tick = () => {
-    const now = Date.now();
-    if (now < unlock) {
-      const s = Math.ceil((startAt - now) / 1000);
-      clock.classList.remove('sig'); clock.textContent = s > 0 ? String(s) : '0';
-      cap.textContent = s > 0 ? '受付開始まで（まだ灰色・押せない）' : '受付開始！';
-      requestAnimationFrame(tick); return;
-    }
-    if (!live) {
-      live = true; liveAt = performance.now() - (now - unlock);
-      go.classList.add('live');
-      document.getElementById('stTag').textContent = '発売中'; document.querySelectorAll('.perfSt').forEach((e) => (e.textContent = '発売中'));
-      const late = now - unlock > 1500;
-      clock.textContent = late ? '発売中' : '今！'; if (!late) clock.classList.add('sig');
-      cap.textContent = late ? '発売中。押せます' : 'パネルの「申し込みへ進む」';
-      P.flowStart();
-    }
+  // ---- 公演ページ：日付ごとの枠（AccordionBox）→ 回（AccordionBox__inner）→ 席種 ----
+  const SH = PS.shows(), SE = PS.seats();
+  const days = []; SH.forEach((d) => { let x = days.find((y) => y.ymd === d.ymd); if (!x) days.push(x = { ymd: d.ymd, disp: d.disp, list: [] }); x.list.push(d); });
+  $('pdays').textContent = days.length > 1 ? `${days[0].disp} ～ ${days[days.length - 1].disp}` : days[0].disp;
+  const live = () => Date.now() >= startAt;
+  const seatStatus = (id) => (!live() ? '発売前' : PS.isSoldNow(id) ? '予定枚数終了' : '発売中');
+  const dayStatus = (x) => (!live() ? '発売前' : x.list.every((d) => SE.every((s) => PS.isSoldNow(PS.idOf(d.key, s.cd)))) ? '予定枚数終了' : '発売中');
+  $('ticket').innerHTML = days.map((x) => `<section class="AB AccordionBox" data-yyyymmdd="${x.ymd}"><div class="AB__h"><p class="AB__t">${PS.title().replace(/（.*$/, '')}</p><p class="AB__p">${PS.venue()}</p>` +
+    `<div class="AB__d"><b>${x.disp}</b><span class="AB__st" data-day="${x.ymd}"></span></div></div>` +
+    x.list.map((d) => `<div class="AB__in AccordionBox__inner" data-prfkey="${d.key}" aria-expanded="false"><div class="AB__info"><ul class="AB__time"><li>[開場] ${d.open}</li><li>[開演] ${d.start}</li></ul>` +
+      `<button type="button" class="AB__tg AccordionToggleButton" aria-label="席種を見る">▼</button></div><div class="saved" hidden></div><ul class="AB__items"></ul></div>`).join('') + '</section>').join('');
+  const drawDays = () => document.querySelectorAll('.AB__st[data-day]').forEach((e) => { const x = days.find((y) => y.ymd === e.dataset.day); const t = dayStatus(x); e.textContent = t; e.classList.toggle('sold', t === '予定枚数終了'); });
+  const drawSaved = () => document.querySelectorAll('.AB__in').forEach((inn) => { const t = PS.stock()[inn.dataset.prfkey]; const e = inn.querySelector('.saved'); e.hidden = !t; if (t) e.textContent = `✓ 在庫を保存しました（${PS.hms(t)}）→ パネルに出ます`; });
+  const fillItems = (inn) => {
+    const d = PS.findShow(inn.dataset.prfkey);
+    inn.querySelector('.AB__items').innerHTML = SE.map((s) => { const id = PS.idOf(d.key, s.cd), st = seatStatus(id), sold = st === '予定枚数終了';
+      return `<li class="AB__it AccordionBox__item${sold ? ' sold' : ''}" data-typecd="${s.cd}" data-name="${s.name}"><div><a href="javascript:void(0)">${s.name}</a><div class="pr">￥${s.price}</div></div><span class="st">${st}</span></li>`; }).join('');
   };
-  tick();
-  go.addEventListener('pointerdown', () => {
-    if (sent) return;
-    if (!live) { miss++; go.classList.remove('miss'); void go.offsetWidth; go.classList.add('miss'); document.getElementById('res').textContent = `空振り ${miss}回（まだ灰色）`; return; }
-    downAt = performance.now();
+  // 回のタブ（▼）：開くと、その回の在庫を「保存」（本物：在庫の問い合わせの返事をパネルが保存する）
+  document.querySelectorAll('.AB__in').forEach((inn) => {
+    inn.querySelector('.AB__info').addEventListener('click', () => {
+      const openNow = inn.getAttribute('aria-expanded') === 'true';
+      if (openNow) { inn.setAttribute('aria-expanded', 'false'); return; }
+      inn.setAttribute('aria-expanded', 'true');
+      const ul = inn.querySelector('.AB__items'); ul.innerHTML = '<li class="AB__load">読み込み中…</li>';
+      setTimeout(() => {
+        fillItems(inn);
+        const saved = !!PS.stock()[inn.dataset.prfkey];
+        // 本物（案内版 v1.11.10）：受付開始の1分前までは、押すたびに保存し直す。そのあとは保存した在庫で出す（通信しない）
+        if (!saved || Date.now() < startAt - 60000) { PS.saveStock(inn.dataset.prfkey); P.mark(`回のタブ：${PS.labelOf(inn.dataset.prfkey + '|' + SE[0].cd).replace(/ [^ ]+$/, '')} の在庫を保存`); }
+        drawSaved(); drawPanel();
+      }, 120 + Math.random() * 380);
+    });
+    inn.querySelector('.AB__items').addEventListener('click', (e) => { if (e.target.closest('a')) { $('siteHint').hidden = false; P.mark('公演ページの席種を押した（本番ではパネルから）'); } });
   });
-  go.addEventListener('click', () => {
-    if (sent || !live) return;
-    sent = true; go.classList.remove('live');
-    const up = performance.now();
-    if (P.chance(cfg.busyRate)) { P.mark('混み合っています（小窓）'); setTimeout(() => { document.getElementById('busy').hidden = false; }, 300 + Math.random() * 1200); return; }
-    const o = OPTS.find((x) => x.id === wish[cur]) || OPTS[0];
-    const fresh = up - liveAt < 3000; // 押せるようになってすぐの1回目だけ、速さを測る
-    const txt = fresh ? `押せてから 触れた +${((downAt || up) - liveAt) / 1000 >= 0 ? (((downAt || up) - liveAt) / 1000).toFixed(3) : '0.000'}秒・離した +${((up - liveAt) / 1000).toFixed(3)}秒（受付開始から +${((up - liveAt + GO_DELAY) / 1000).toFixed(3)}秒）` : '';
-    document.getElementById('res').textContent = txt ? `送信：${txt}` : '送信';
-    P.mark(`パネルの「申し込みへ進む」：第${cur + 1}希望 ${o.label}${txt ? '／' + txt : ''}${miss ? `／空振り ${miss}回` : ''}`);
-    P.set('cart', { disp: o.d.disp, start: o.d.start, count: '1', ymd: o.d.ymd, key: o.d.key, seatCd: o.s.cd, seatName: o.s.name, price: o.s.price, sold: isSold(o.d, o.s) || (REAL && !!cfg.realSoldFirst && cur === 0) });
-    setTimeout(() => P.submit(), 30);
+  $('hintClose').addEventListener('click', () => { $('siteHint').hidden = true; });
+  $('hintPanel').addEventListener('click', () => { $('siteHint').hidden = true; openPanel('席種の注意から'); });
+  $('calBtn').addEventListener('click', () => { $('siteHint').hidden = false; });
+  drawDays(); drawSaved();
+
+  // ---- 練習用の在庫パネル ----
+  const pn = $('ltp'), tg = $('ltp-toggle'), body = $('pnBody'), go = $('go');
+  let isOpen = false, autoAt = 0, sent = false, miss = 0, downAt = 0, liveAt = 0;
+  const openPanel = (why) => { isOpen = true; pn.style.display = 'block'; drawPanel(true); P.mark(`パネルを開いた（${why}）`); };
+  tg.addEventListener('click', () => {
+    if (isOpen && autoAt && Date.now() - autoAt < PS.KEEP_OPEN_MS) { P.mark('自動で開いた直後なので、🎫 では閉じない'); return; }
+    if (isOpen) { isOpen = false; pn.style.display = 'none'; return; }
+    openPanel('🎫');
   });
+  $('pnClose').addEventListener('click', () => { isOpen = false; pn.style.display = 'none'; });
+  // 本物：受付の終わりは各回の開演の1時間後（12/13 17:30開演 → 12/13 18:30）
+  const endOf = (d) => { const [h, m] = d.start.split(':').map(Number); return String(h + 1).padStart(2, '0') + ':' + String(m).padStart(2, '0'); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function drawPanel(scroll) {
+    PS.dropRej();
+    const st = PS.stock(), r = PS.rej(), w = PS.wishes();
+    const saved = SH.filter((d) => st[d.key]);
+    const keep = pn.scrollTop;
+    if (!saved.length) body.innerHTML = '<p>まだ保存がありません。公演ページで回のタブを押すと保存されます。</p>';
+    else {
+      body.innerHTML = `<div class="row"><b>${esc(PS.title())}</b>（Lコード ${PS.lcode()}）${w.length ? ' <button type="button" class="clr">希望を消す</button>' : ''}</div>` +
+        saved.map((d) => `<div class="perf" data-pf="${d.key}"><div class="pt">${d.disp} ${d.start}開演</div><div class="ps">${st[d.key] < startAt ? '発売前' : '発売中'}／保存 ${PS.hms(st[d.key])}／受付 ${fmtStart().slice(0, -3)} ～ ${d.disp} ${endOf(d)}</div>` +
+          SE.map((s) => { const id = PS.idOf(d.key, s.cd), i = w.findIndex((x) => x.id === id), rj = r[id];
+            return `<div class="seat${i >= 0 ? ' on' : ''}${rj ? ' rej' : ''}" role="button" data-id="${id}"><span class="no">${i >= 0 ? PS.NUM[i] : ''}</span><span><b>${s.name}</b>　￥${s.price}${rj ? ` <span class="rj">✖ ${PS.hms(rj)} 予約枚数終了</span>` : ''}</span></div>`; }).join('') + '</div>').join('');
+    }
+    pn.scrollTop = keep;
+    if (scroll) scrollWish();
+    tick();
+  }
+  // 本物 v1.2.12：今送る希望の回（なければ、さっき✖になった回）までスクロール
+  function scrollWish() {
+    const f = PS.pick(); let key = f && f.id.split('|')[0];
+    if (!key) { const o = P.get('pLastOut', null); if (o && Date.now() - o.t < 600000) key = o.key; }
+    const box = key && body.querySelector(`.perf[data-pf="${key}"]`);
+    if (!box) return;
+    pn.scrollTop = Math.max(0, box.offsetTop - pn.querySelector('.h').offsetHeight - 6);
+  }
+  body.addEventListener('click', (e) => {
+    if (e.target.closest('.clr')) { PS.setWishes([]); P.mark('希望を消した'); drawPanel(); return; }
+    const el = e.target.closest('.seat'); if (!el) return;
+    const w = PS.wishes(), id = el.dataset.id, at = w.findIndex((x) => x.id === id);
+    if (at >= 0) w.splice(at, 1);
+    else if (w.length < 3) w.push({ id, at: Date.now() });
+    else { $('pnSt').innerHTML = '<span class="warn">希望は3つまで。外す希望をもう一度押してから選んでください</span>'; return; }
+    PS.setWishes(w);
+    P.mark('希望：' + (w.map((x, i) => PS.NUM[i] + ' ' + PS.labelOf(x.id, true)).join('　') || 'なし'));
+    drawPanel();
+  });
+
+  // ボタンの文字と押せるかどうか（0.1秒刻み）。本物と同じ文言
+  let tt = null;
+  function tick() {
+    clearTimeout(tt);
+    const n = Date.now(), f = PS.pick();
+    const lastSend = Number(P.get('pLastSend', 0)) || 0, gapUntil = lastSend ? lastSend + PS.GAP_MS : 0;
+    const big = n > unlock - 90000 && n < unlock + 600000;
+    const lbl = f ? (f.n > 1 ? PS.NUM[f.no - 1] + ' ' : '') + PS.labelOf(f.id) + ' 1枚' : '';
+    $('cntRow').hidden = !f; $('cntHint').textContent = f && f.n > 1 ? `今は希望${PS.NUM[f.no - 1]}${f.allRej ? '（全部✖）' : ''}` : '';
+    const set = (dis, html, b) => { if (go.disabled !== dis) go.disabled = dis; const c = 'go' + (b ? ' big' : ''); if (!go.classList.contains('miss') && go.className !== c) go.className = c; if (go.innerHTML !== html) go.innerHTML = html; };
+    if (n >= unlock && !liveAt) { liveAt = performance.now() - (n - unlock); $('stTag').textContent = '発売中'; $('stTag').className = 'Tag -release'; drawDays(); P.flowStart(); }
+    if (!f) set(true, '座種を選んでください', false);
+    else if (sent) set(true, '送信中…押し直さない', big);
+    else if (n < unlock) {
+      const rest = unlock - n, pre = n < startAt ? '受付開始前' : '受付開始';
+      if (big) set(true, `<span class="cd">${rest < 10000 ? (rest / 1000).toFixed(1) : Math.ceil(rest / 1000)}</span>${pre}：あと${(rest / 1000).toFixed(rest < 10000 ? 1 : 0)}秒で押せます<br>${esc(lbl)}`, true);
+      else set(true, `${pre}（あと ${Math.ceil(rest / 1000)}秒で押せます）${esc(lbl)}`, false);
+    } else if (gapUntil && n < gapUntil) {
+      const rest = gapUntil - n;
+      set(true, `${big ? `<span class="cd">${(rest / 1000).toFixed(1)}</span>` : ''}前の送信から${PS.GAP_MS / 1000}秒あけます（あと${(rest / 1000).toFixed(1)}秒）<br>${esc(lbl)}`, big);
+    } else set(false, `${big ? '<span class="cd">👆 今！</span>' : ''}${f.allRej ? '⚠ さっき予約枚数終了の座種：' : ''}申し込みへ進む（${esc(lbl)}）`, big);
+    const warn = [];
+    if (f && f.no > 1 && !f.allRej) warn.push(`${'①②'.slice(0, f.no - 1)}は予約枚数終了（✖）なので、希望${PS.NUM[f.no - 1]}を送ります`);
+    if (f && f.allRej) warn.push('この座種は、さっき予約枚数終了になりました（自分で選び直した座種です）');
+    const wh = warn.length ? `<span class="warn">${warn.join('<br>')}</span>` : '';
+    if ($('pnSt').innerHTML !== wh) $('pnSt').innerHTML = wh;
+    // 練習のバー
+    const left = startAt - n;
+    $('pbLeft').textContent = left > 0 ? `発売まで ${Math.ceil(left / 1000)}秒` : `発売中（+${Math.floor(-left / 1000)}秒）`;
+    tt = setTimeout(tick, n < unlock + 2000 || (gapUntil && n < gapUntil) ? 50 : 500);
+  }
+  // 押す（本物 v1.2.16 と同じく、指を離したとき＝pointerup か click の早い方で送る）。押せる前のタップは空振りとして数える
+  let onBtn = false;
+  go.addEventListener('pointerdown', (e) => {
+    downAt = performance.now(); onBtn = e.pointerType === 'touch' && e.isPrimary !== false;
+    if (go.disabled && PS.pick() && Date.now() < unlock) { miss++; go.classList.remove('miss'); void go.offsetWidth; go.classList.add('miss'); setTimeout(() => go.classList.remove('miss'), 300); $('res').textContent = `空振り ${miss}回（まだ灰色）`; }
+  });
+  window.addEventListener('pointerup', (e) => {
+    if (!onBtn) return; onBtn = false;
+    const r = go.getBoundingClientRect(), m = 24;
+    if (go.disabled || performance.now() - downAt > 1500 || e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) return;
+    sendNow();
+  }, { capture: true, passive: true });
+  window.addEventListener('pointercancel', () => { onBtn = false; }, { capture: true, passive: true });
+  go.addEventListener('click', () => sendNow());
+  function sendNow() {
+    const f = PS.pick();
+    if (!f || sent || Date.now() < unlock) return;
+    const lastSend = Number(P.get('pLastSend', 0)) || 0; if (lastSend && Date.now() < lastSend + PS.GAP_MS) return;
+    sent = true;
+    const up = performance.now(), fresh = liveAt && up - liveAt < 3000 && !P.get('pSentOnce', false); // 押せてすぐの1回目だけ速さを測る
+    const info = fresh ? `押せてから 触れた +${Math.max(0, (downAt - liveAt) / 1000).toFixed(3)}秒・離した +${((up - liveAt) / 1000).toFixed(3)}秒（受付開始から +${((up - liveAt + PS.GO_DELAY) / 1000).toFixed(3)}秒）${miss ? `／空振り ${miss}回` : ''}` : '';
+    $('res').textContent = info ? `練習の記録：${info}` : '';
+    // 本物の「混み合っています」の小窓（画面は変わらない。閉じたらもう一度押せる）
+    if (P.chance(cfg.busyRate)) { P.set('pLastSend', Date.now()); P.mark('混み合っています（小窓）' + (info ? '／' + info : '')); setTimeout(() => { $('busy').hidden = false; }, 300 + Math.random() * 1200); return; }
+    PS.send(f, info);
+    setTimeout(() => PS.sending('申し込みへ進む'), 0);
+  }
   go.addEventListener('contextmenu', (e) => e.preventDefault());
+  $('busyClose').addEventListener('click', () => { $('busy').hidden = true; sent = false; tick(); });
+
+  // 練習のバー：10秒後に発売にする／最初から
+  $('pb10').addEventListener('click', () => { const c = P.cfg(); c.startAt = Date.now() + 10000; P.set('cfg', c); P.mark('練習：10秒後に発売にした'); location.replace('panel.html?gLcode=' + PS.lcode() + '&n=' + Date.now()); });
+  $('pbAgain').addEventListener('click', () => { const st = cfg.layout === 'milk' ? '1' : cfg.question ? 'q' : cfg.realSold === false ? 'real0' : cfg.busyRate ? 'busy' : 'real'; location.href = 'panel.html?start=' + st + '&n=' + Date.now(); });
+
+  // 予約枚数終了・アクセス集中の画面から戻ったら、パネルを自動で開く（本物 v1.2.6・v1.2.7）。2秒は 🎫 で閉じない
+  if (from && Date.now() - from.t < 60000) {
+    P.del('pFrom');
+    isOpen = true; pn.style.display = 'block'; autoAt = Date.now(); drawPanel(true);
+    const f = PS.pick();
+    P.mark(`${from.k === 'busy' ? 'アクセス集中' : '予約枚数終了'}から戻ったので、パネルを自動で開いた（${f ? PS.labelOf(f.id, true) : '希望なし・選び直し'}）`);
+  } else drawPanel();
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { sent = false; PS.shieldOff(); drawPanel(); } });
+  window.addEventListener('storage', () => { if (isOpen) drawPanel(); });
 })();
 </script>
 </body>

@@ -6,8 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>アクセス集中｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
+<script src="panelsim.js?v=20261224b"></script>
 </head>
 <body>
 <div class="ph">れんしゅうチケット<small>練習用の架空のサイト</small></div>
@@ -21,7 +22,7 @@
 <script>
   // 本物と同じく、直前の公演ページのURL（クッキー）があればそこを新しく開く。なければブラウザの「戻る」
   P.set('fromSorry', true);
-  document.getElementById('back').addEventListener('click', () => {
+  const reopen = () => {
     const m = document.cookie.split(';').map((c) => c.trim().split('=')).find(([k]) => k === 'ScheduleUrl');
     P.set('fromSorry', true);
     if (m && m[1]) {
@@ -31,7 +32,10 @@
       P.set('stale', true); // 古い画面に戻る印（公演ページ側で「申し込みへ進む」を押せないままにする）
       history.back();
     }
-  });
+  };
+  document.getElementById('back').addEventListener('click', reopen);
+  // 12/12版（午後）：在庫パネルの練習のときは、本物の在庫パネルと同じ幕（「あと◯秒」→「◀ 公演ページを開き直す（1回だけ）」）
+  PS.busyPage(() => { P.set('fromSorry', true); reopen(); });
 </script>
 </body>
 </html>

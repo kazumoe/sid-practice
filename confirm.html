@@ -6,8 +6,10 @@
 <meta name="robots" content="noindex">
 <meta name="ltg-practice" content="1">
 <title>先着予約確認（練習）｜れんしゅうチケット</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
+<script src="qtext.js?v=20261218"></script>
+<link rel="stylesheet" href="geo.css?v=20261218b">
 <style>#ENTRY_FIX.nonActive,#ENTRY_FIX:disabled{background:#c3c3c3!important;border-color:#c3c3c3!important;color:#fff!important}</style>
 </head>
 <body>
@@ -38,6 +40,8 @@
     <div class="ReservationScreen__content"><p class="ContentName" id="take"></p><dl><dt>メールアドレス</dt><dd>（練習のため表示しません）</dd></dl></div>
     <div class="ReservationScreen__cover"><h3>支払方法</h3></div>
     <div class="ReservationScreen__content"><p class="SelectionName" id="pay"></p></div>
+    <!-- 12/18版：追加情報確認（12/12 本物と同じく、引取／支払で同意した文面をもう一度ぜんぶ出す。そのぶん「クレジットカード番号入力」が下になる） -->
+    <div id="addInfoConfirm" hidden></div>
     <div class="ReservationScreen__cover"><h3>登録電話番号</h3></div>
     <div class="ReservationScreen__info"><p class="name">（練習のため表示しません）</p><p class="ReservationScreen__info__text">電子チケットを使用時に、必要になります。</p></div>
     <div class="ReservationScreen__cover"><h3>お気に入り登録</h3></div>
@@ -74,6 +78,15 @@
   const payName = { '15': 'PayPay', '16': '楽天ペイ', '02': 'クレジットカード', '03': '店頭入金', '12': 'd払い' }[pay] || '';
   // 「先着予約確認を本物と同じ長さにする」設定（ボタンが下の方にある）
   const cfg = P.cfg();
+  if (cfg.addInfo && window.QTEXT) {
+    const items = Number(cfg.addInfoN) === 6 ? QTEXT.Q6 : QTEXT.Q3, box = document.getElementById('addInfoConfirm');
+    box.innerHTML = '<div class="ReservationScreen__cover"><h3 class="CategoryTitle">追加情報確認</h3></div>' +
+      '<div class="ReservationScreen__content"><p class="SelectionName">◆以下の内容を必ずお読みいただき、同意のうえお申込みください。</p></div>' +
+      items.map(([h, t]) => `<div class="ReservationScreen__required"><h3 class="CategoryTitle">${h}</h3><p class="QuestionText">${t}</p></div>` +
+        '<div class="ReservationScreen__content"><p class="AnswerText">同意する</p></div>').join('');
+    box.hidden = false;
+  }
+  document.body.classList.add('geo');
   // 設定「先着予約確認を本物と同じ長さにする」がオフのときは、内訳・お気に入り・注意事項を出さない（短い画面）
   if (!cfg.longConfirm) document.querySelectorAll('.ReservationScreen__cover ~ .ReservationScreen__cover:not(.agree), .ReservationScreen__content ~ .ReservationScreen__content, .ReservationScreen__info:not(.agree), .AgreementRequired, .AgreementText').forEach((e) => (e.style.display = 'none'));
   const take = P.get('take', '電子チケット');
@@ -96,12 +109,12 @@
     document.getElementById('agreeCover').hidden = false;
     consent.checked = false; lock(true);
     consent.addEventListener('change', () => { lock(!consent.checked); if (consent.checked) P.mark('同意事項にチェック'); });
-  }
+  } else document.getElementById('agreeCover').remove(); // 12/18版：同意事項がない設定では、本物と同じくページの中にも置かない（隠すだけだと案内版がチェック欄があると見る）
   fix.addEventListener('click', () => {
     if (fix.disabled) return;
     fix.disabled = true; // 本物の doubleClickControl と同じく、押したら灰色
     P.mark(`先着予約確認の「${fix.textContent}」`);
-    location.href = credit ? 'credit.html' : 'done.html';
+    P.navWait('credit', credit ? 'credit.html' : 'done.html?auth=1'); // 12/18版：本物の返事の時間（0.3〜0.7秒）
   });
   document.getElementById('MTHD_CHG').addEventListener('click', () => { location.href = 'payment.html'; });
 })();

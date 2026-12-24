@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>チケット申し込み練習（設定）</title>
-<link rel="stylesheet" href="style.css?v=20261212">
-<script src="common.js?v=20261212"></script>
+<link rel="stylesheet" href="style.css?v=20261212b">
+<script src="common.js?v=20261218"></script>
 </head>
 <body>
 <div class="ph">れんしゅうチケット<small>申し込みの練習用サイト（架空。どこにも通信しません）</small></div>
@@ -16,11 +16,13 @@
 
   <h2>かんたん設定（本番で起きた形をまとめて入れる）</h2>
   <p class="filler">押すと下の設定がその形に変わります（そのあと自分で変えてもよい）。最後に「練習を始める」を押してください。</p>
-  <a class="Button -primary" href="panel.html?start=real" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 10:00 本番型（3回 × 指定席・着席指定席・注釈付指定席）：第1希望は予約枚数終了</a>
-  <a class="Button" href="panel.html?start=busy" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 10:00 本番型：混雑（アクセス集中・混み合っていますが多め）</a>
-  <a class="Button" href="panel.html?start=real0" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 10:00 本番型：売り切れなし（すんなり取れる）</a>
-  <a class="Button -primary" href="panel.html?start=1" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 M!LK本番型をすぐ始める（パネル・20秒後に発売）</a>
-  <button type="button" class="Button preset" data-preset="milk1212">12/12 M!LK本番型：在庫パネルで受付開始＋0.1秒に申し込む → 第1希望の立見は予約枚数終了 → 第2希望へ／確認画面に同意事項のチェック欄</button>
+  <p class="note" style="margin-bottom:8px">12/12版（午後）：公演ページを本物の並びにして、その上に本物と同じ形の在庫パネルを重ねました。<b>発売まで30秒</b>。①回のタブ（▼）を3つ押して在庫を保存 → ②🎫でパネル → ③座種を押して①②③ → ④「今！」で押す。予約枚数終了の座種は希望から外れ、戻るとパネルが今の①の回までスクロールして開きます。準備ができたら上の「10秒後に発売にする」でも始められます。</p>
+  <a class="Button -primary" href="panel.html?v=1212b&start=real" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 10:00 本番型（3回 × 指定席・着席指定席・注釈付指定席）：第1希望は予約枚数終了・時間がたつと売り切れていく</a>
+  <a class="Button" href="panel.html?v=1218&start=q" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/18 19:00 型：「同意して次へ」のあとにアンケート入力（同意する・代表者の氏名・電話・メール）→ アンケート確認</a>
+  <a class="Button" href="panel.html?v=1212b&start=busy" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 10:00 本番型：混雑（アクセス集中・混み合っていますが多め）</a>
+  <a class="Button" href="panel.html?v=1212b&start=real0" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 12/12 10:00 本番型：売り切れなし（すんなり取れる）</a>
+  <a class="Button -primary" href="panel.html?v=1212b&start=1" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px">▶ 11/21 M!LK型の回・席種でパネルの練習（30秒後に発売）</a>
+  <button type="button" class="Button preset" data-preset="milk1212">12/12 M!LK本番型：在庫パネルで受付開始と同時に申し込む → 第1希望の立見は予約枚数終了 → 第2希望へ／確認画面に同意事項のチェック欄</button>
   <button type="button" class="Button preset" data-preset="milk">11/21 M!LK型：第1希望の立見は申し込むと予約枚数終了 → 第2希望へ（追加情報入力あり）</button>
   <button type="button" class="Button preset" data-preset="spyair">11/15 SPYAIR型：第1希望は申し込むと予約枚数終了 → 次の希望へ</button>
   <button type="button" class="Button preset" data-preset="navillera">11/14 ナビレラ型：混み合っています＋アクセス集中が続く</button>
@@ -44,6 +46,7 @@
   <h2>本番っぽさ</h2>
   <label class="choice">「申し込みへ進む」でアクセス集中の画面になる確率 <input id="sorryRate" type="number" min="0" max="100" style="width:4em"> %</label>
   <label class="choice"><input id="sorryWait" type="checkbox"> アクセス集中の画面になる前に4〜10秒待たされる（11/7 の本物と同じ）</label>
+  <label class="choice"><input id="realWait" type="checkbox"> 本物と同じ返事の待ち時間（申し込みへ進む 0.4〜4.6秒・次へ 0.2〜1秒・確定のあと約20秒。12/12〜12/18 の記録から）</label>
   <label class="choice"><input id="sorryKeepCart" type="checkbox"> アクセス集中の画面から戻ったとき、選んだ席をカートに残す（11/7 の本物は残らず、選び直しだった）</label>
   <label class="choice">アクセス集中から公演ページを開き直しても、またアクセス集中になる確率 <input id="reopenSorryRate" type="number" min="0" max="100" style="width:4em"> %（11/14 ナビレラ）</label>
   <label class="choice"><input id="sorryNoCookie" type="checkbox"> アクセス集中の画面の「前のページに戻る」が古い画面に戻る（「申し込みへ進む」が押せない画面の練習。帯のボタンで戻れば起きない）</label>
@@ -81,8 +84,9 @@
 <script>
   const c = P.cfg();
   for (const k of ['delaySec', 'sorryRate', 'busyRate', 'reopenSorryRate']) document.getElementById(k).value = c[k];
-  document.getElementById('delaySec').value = 20; // 12/12：発売までは20秒（本人の希望）
+  document.getElementById('delaySec').value = 10; // 12/12：発売までは10秒（本人の希望）
   for (const k of ['needLogin', 'sold29', 'sold28', 'hideSold', 'slowRes', 'twoShows', 'soldShow1', 'seats4', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'longConfirm', 'sorryWait', 'sorryKeepCart', 'sorryNoCookie', 'addInfo', 'consent', 'panel']) document.getElementById(k).checked = !!c[k];
+  document.getElementById('realWait').checked = c.realWait !== false; // 12/18版：前からの設定にない人も、最初はオン
   // 売り切れにする席の表（行＝席種、列＝公演）
   const SEATN = [['001', '指定席'], ['004', '注釈付指定席'], ['005', '立ち位置指定'], ['006', '注釈付立ち位置指定']];
   const SHOWN = [['P29A', '11/29 1部'], ['P29', '11/29 2部<br><small>(1公演の日はこれ)</small>'], ['P28', '11/28']];
@@ -97,17 +101,17 @@
   // かんたん設定：本番で起きた形を、下の設定にまとめて入れる（入れるだけ。始めるのは「練習を始める」）
   const PRESETS = {
     // 12/12 M!LK本番（予定）の形：パネルで申し込む・同意事項のチェック欄あり・第1希望の立見は予約枚数終了 → 第2希望
-    milk1212: { name: '12/12 M!LK本番型', layout: 'milk', milkSold: '1', num: { delaySec: 20, sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['longConfirm', 'sorryWait', 'consent', 'panel'],
+    milk1212: { name: '12/12 M!LK本番型', layout: 'milk', milkSold: '1', num: { delaySec: 10, sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['longConfirm', 'sorryWait', 'consent', 'panel'],
       off: ['needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'sorryKeepCart', 'addInfo'], mode: 'C', sold: [] },
     // 11/21 M!LK（73512）と同じ形。在庫の欄は空（申し込むまで分からない）、第1希望の立見は予約枚数終了、追加情報入力あり、少し混む
-    milk: { name: '11/21 M!LK型', layout: 'milk', milkSold: '1', num: { delaySec: 20, sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['consent', 'longConfirm', 'sorryWait', 'addInfo'],
+    milk: { name: '11/21 M!LK型', layout: 'milk', milkSold: '1', num: { delaySec: 10, sorryRate: 20, busyRate: 0, reopenSorryRate: 20 }, on: ['consent', 'longConfirm', 'sorryWait', 'addInfo'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'sorryKeepCart'], mode: 'C', sold: [] },
     // 第1希望（11/29 立ち位置指定）は、申し込むと「予約枚数終了」。在庫の欄は空（タブを押しても分からない）
-    spyair: { name: '11/15 SPYAIR型', num: { delaySec: 20, sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
+    spyair: { name: '11/15 SPYAIR型', num: { delaySec: 10, sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'addInfo'], mode: 'C', sold: ['P29|005'] },
-    navillera: { name: '11/14 ナビレラ型', num: { delaySec: 20, sorryRate: 60, busyRate: 50, reopenSorryRate: 40 }, on: ['seats4', 'longConfirm', 'sorryWait', 'twoShows'],
+    navillera: { name: '11/14 ナビレラ型', num: { delaySec: 10, sorryRate: 60, busyRate: 50, reopenSorryRate: 40 }, on: ['seats4', 'longConfirm', 'sorryWait', 'twoShows'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'sorryKeepCart', 'addInfo', 'soldShow1'], mode: 'B', sold: ['P29A|005', 'P29A|006'] },
-    smooth: { name: 'すんなり型', num: { delaySec: 20, sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
+    smooth: { name: 'すんなり型', num: { delaySec: 10, sorryRate: 0, busyRate: 0, reopenSorryRate: 0 }, on: ['seats4', 'longConfirm'],
       off: ['panel', 'needLogin', 'sold29', 'sold28', 'hideSold', 'twoShows', 'renameSeats', 'itemAuth', 'noETicket', 'question', 'slowRes', 'sorryNoCookie', 'addInfo'], mode: 'A', sold: [] },
   };
   document.querySelectorAll('.preset').forEach((btn) => btn.addEventListener('click', () => {
@@ -129,7 +133,7 @@
       stockMode: document.querySelector('input[name=stockMode]:checked')?.value || 'C', slowRes: b('slowRes'), twoShows: b('twoShows'),
       soldShow1: b('soldShow1'), seats4: b('seats4'), renameSeats: b('renameSeats'),
       itemAuth: b('itemAuth'), noETicket: b('noETicket'), question: b('question'), longConfirm: b('longConfirm'), sorryWait: b('sorryWait'), sorryKeepCart: b('sorryKeepCart'),
-      reopenSorryRate: v('reopenSorryRate'), sorryNoCookie: b('sorryNoCookie'), addInfo: b('addInfo'), consent: b('consent'), panel: b('panel'),
+      reopenSorryRate: v('reopenSorryRate'), sorryNoCookie: b('sorryNoCookie'), addInfo: b('addInfo'), consent: b('consent'), panel: b('panel'), realWait: b('realWait'), addInfoN: P.cfg().addInfoN || 3,
       layout: document.querySelector('input[name=layout]:checked')?.value || 'basic', milkSold: document.getElementById('milkSold').value,
       soldSeats: [...document.querySelectorAll('.soldSeat:checked')].map((x) => x.value) };
     cfg.blankStock = cfg.stockMode === 'C';
