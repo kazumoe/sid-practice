@@ -10,7 +10,7 @@
 <title>公演ページ＋在庫パネル（練習）｜れんしゅうチケット</title>
 <link rel="stylesheet" href="style.css?v=20261212b">
 <script src="common.js?v=20261218"></script>
-<script src="panelsim.js?v=20261224b"></script>
+<script src="panelsim.js?v=20261226a"></script>
 <style>
 body{background:#fff;padding-bottom:40px}
 .pbar{background:#fff8e1;border-bottom:1px solid #f0d58a;padding:6px 12px;font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -89,7 +89,7 @@ body{background:#fff;padding-bottom:40px}
 #ltp .warn{color:#b35c00;font-size:12px}
 #ltp .hint{font-size:12px;color:#555}
 #ltp .clr{background:none;border:1px solid #999;border-radius:6px;padding:2px 8px;font-size:12px;color:#555}
-.pmodal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:16px}
+.pmodal{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px}
 .pmodal[hidden]{display:none}
 .pmodal>div{background:#fff;color:#222;border-radius:12px;padding:20px;max-width:340px;text-align:center}
 .pmodal button{margin-top:10px;min-height:44px;width:100%;border:0;border-radius:8px;background:#2b6f5e;color:#fff;font-weight:bold;font-size:15px}
@@ -123,7 +123,7 @@ body{background:#fff;padding-bottom:40px}
 
 <button id="ltp-toggle" type="button">🎫 パネル</button>
 <div id="ltp">
-  <div class="h"><span>在庫パネル v1.2.16（練習）</span><button type="button" id="pnClose">閉じる</button></div>
+  <div class="h"><span>在庫パネル v1.2.18（練習）</span><button type="button" id="pnClose">閉じる</button></div>
   <div class="b"><div class="st">在庫は、公演ページで回のタブを押すと保存されます（パネルからは取りに行きません）。<br>座種を押した順に ①②③ の希望になります（もう一度押すと外れる）。予約枚数終了（✖）になった希望は自動で外れ、残りが繰り上がります。</div></div>
   <div class="b" id="pnBody"></div>
   <div class="apply"><div class="row" id="cntRow" hidden><span>枚数</span><select><option>1</option></select><span class="hint" id="cntHint"></span></div>

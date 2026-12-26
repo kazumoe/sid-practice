@@ -101,7 +101,7 @@
   document.getElementById('pay').textContent = payName;
   const fix = document.getElementById('ENTRY_FIX');
   const credit = pay === '02';
-  fix.textContent = credit ? 'クレジットカード番号入力' : '申し込む';
+  fix.textContent = credit ? 'クレジットカード番号入力' : 'お申込を確定する'; // 12/26版：カード以外は本物と同じ文字（12/25 店頭支払の記録）
   // 12/11版：同意事項のチェック欄（本物と同じく、ページを開くたびに外れている。カード入力から「戻る」で戻っても外れる）
   const consent = document.getElementById('CONSENT');
   const lock = (on) => { fix.disabled = on; fix.classList.toggle('nonActive', on); };
